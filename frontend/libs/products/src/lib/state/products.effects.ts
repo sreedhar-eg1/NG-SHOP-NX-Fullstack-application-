@@ -37,4 +37,22 @@ export class ProductsEffects {
       map(({ categoryIds }) => ProductsActions.loadProducts({ categoryIds })),
     ),
   );
+
+  loadProductById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.loadProductByID),
+      switchMap(({ productId }) =>
+        this.productsService.getProduct(productId).pipe(
+          map((product) => ProductsActions.loadProductByIDSuccess({ product })),
+          catchError((err) =>
+            of(
+              ProductsActions.loadProductByIDFailure({
+                error: err?.message || 'Failed to load product.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
