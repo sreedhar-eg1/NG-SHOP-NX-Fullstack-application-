@@ -73,4 +73,22 @@ export class ProductsEffects {
       ),
     ),
   );
+
+  updateProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.updateProduct),
+      concatMap(({ productId, formData }) =>
+        this.productsService.updateProduct(productId, formData).pipe(
+          map((product) => ProductsActions.updateProductSuccess({ product })),
+          catchError((err) =>
+            of(
+              ProductsActions.updateProductFailure({
+                error: err?.message || 'Failed to update product.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
