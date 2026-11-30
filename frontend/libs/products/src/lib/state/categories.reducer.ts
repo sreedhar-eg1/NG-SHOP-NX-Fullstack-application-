@@ -89,7 +89,72 @@ export const categoriesFeature = createFeature({
       loading: false,
       error,
     })),
+
+    // on(
+    //   CategoriesActions.loadCategoriesFailure,
+    //   CategoriesActions.createCategoryFailure,
+    //   CategoriesActions.updateCategoryFailure,
+    //   CategoriesActions.deleteCategoryFailure,
+    //   (state, { error }) => ({
+    //     ...state,
+    //     loading: false,
+    //     error
+    //   })
+    // )
   ),
   extraSelectors: ({ selectCategoryState }) =>
     categoriesAdapter.getSelectors(selectCategoryState),
 });
+
+
+// export const categoriesFeature = createFeature({
+//   name: 'categories',
+//   reducer: createReducer(
+//     initialState,
+
+//     // 1. All Request Actions -> Start Loader & Clear Previous Error
+//     on(
+//       CategoriesActions.loadCategories,
+//       CategoriesActions.createCategory,
+//       CategoriesActions.updateCategory,
+//       CategoriesActions.deleteCategory,
+//       (state) => ({
+//         ...state,
+//         loading: true,
+//         error: null
+//       })
+//     ),
+
+//     // 2. Individual Success Actions -> Update Entity Collection & Stop Loader
+//     on(CategoriesActions.loadCategoriesSuccess, (state, { categories }) =>
+//       categoriesAdapter.setAll(categories, { ...state, loading: false })
+//     ),
+//     on(CategoriesActions.createCategorySuccess, (state, { category }) =>
+//       categoriesAdapter.addOne(category, { ...state, loading: false })
+//     ),
+//     on(CategoriesActions.updateCategorySuccess, (state, { category }) =>
+//       categoriesAdapter.updateOne(
+//         { id: category.id ?? '', changes: category },
+//         { ...state, loading: false }
+//       )
+//     ),
+//     on(CategoriesActions.deleteCategorySuccess, (state, { categoryId }) =>
+//       categoriesAdapter.removeOne(categoryId, { ...state, loading: false })
+//     ),
+
+//     // 3. All Failure Actions -> Stop Loader & Store Error Message
+//     on(
+//       CategoriesActions.loadCategoriesFailure,
+//       CategoriesActions.createCategoryFailure,
+//       CategoriesActions.updateCategoryFailure,
+//       CategoriesActions.deleteCategoryFailure,
+//       (state, { error }) => ({
+//         ...state,
+//         loading: false,
+//         error
+//       })
+//     )
+//   ),
+//   extraSelectors: ({ selectCategoriesState }) =>
+//     categoriesAdapter.getSelectors(selectCategoriesState)
+// });
