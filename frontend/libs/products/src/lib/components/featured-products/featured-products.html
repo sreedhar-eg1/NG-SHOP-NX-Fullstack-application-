@@ -1,0 +1,29 @@
+<div class="my-5">
+  <h3 class="mb-3">Featured Products</h3>
+
+  @if (error(); as errorMsg) {
+  <p-message severity="error" styleClass="w-full mb-3">
+    {{ errorMsg }}
+  </p-message>
+  }
+
+  <div class="grid">
+    @if (loading()) { @for (item of [1, 2, 3, 4]; track item) {
+    <div class="col-12 sm:col-6 md:col-3">
+      <div class="surface-card border-round shadow-1 p-3">
+        <p-skeleton height="180px" styleClass="mb-3" />
+        <p-skeleton width="70%" height="1.25rem" styleClass="mb-2 mx-auto" />
+        <p-skeleton width="40%" height="1.5rem" styleClass="mb-3 mx-auto" />
+        <p-skeleton height="2.5rem" />
+      </div>
+    </div>
+    } } @else { @for (product of featuredProducts(); track product.id) {
+    <div class="col-12 sm:col-6 md:col-3">
+      <ngshop-product-item
+        [product]="product"
+        (addToCart)="addToCart.emit($event)"
+      />
+    </div>
+    } }
+  </div>
+</div>
