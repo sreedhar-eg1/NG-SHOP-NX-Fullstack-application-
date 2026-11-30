@@ -91,4 +91,26 @@ export class ProductsEffects {
       ),
     ),
   );
+
+  deleteProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.deleteProduct),
+      concatMap(({ productId }) =>
+        this.productsService.deleteProduct(productId).pipe(
+          map((productId) =>
+            ProductsActions.deleteProductSuccess({
+              productId: productId as string,
+            }),
+          ),
+          catchError((err) =>
+            of(
+              ProductsActions.deleteProductFailure({
+                error: err?.message || 'Failed to delete product.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
