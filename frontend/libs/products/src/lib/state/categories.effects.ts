@@ -36,14 +36,34 @@ export class CategoryEffects {
       ofType(CategoriesActions.createCategory),
       concatMap(({ category }) =>
         this.categoriesService.createCategory(category).pipe(
-          map(
-            (category) => CategoriesActions.createCategorySuccess({ category }),
-            catchError((err) =>
-              of(
-                CategoriesActions.createCategoryFailure({
-                  error: err?.message || 'Failed to create category.',
-                }),
-              ),
+          map((category) =>
+            CategoriesActions.createCategorySuccess({ category }),
+          ),
+          catchError((err) =>
+            of(
+              CategoriesActions.createCategoryFailure({
+                error: err?.message || 'Failed to create category.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  updateCategory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CategoriesActions.updateCategory),
+      concatMap(({ category }) =>
+        this.categoriesService.updateCategory(category).pipe(
+          map((category) =>
+            CategoriesActions.updateCategorySuccess({ category }),
+          ),
+          catchError((err) =>
+            of(
+              CategoriesActions.updateCategoryFailure({
+                error: err?.message || 'Failed to update category.',
+              }),
             ),
           ),
         ),
