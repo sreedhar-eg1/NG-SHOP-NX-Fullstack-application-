@@ -22,6 +22,15 @@ export const categoriesFeature = createFeature({
   name: 'category',
   reducer: createReducer(
     initialState,
+
+    // on(
+    //   CategoriesActions.loadCategories,
+    //   CategoriesActions.createCategory,
+    //   CategoriesActions.updateCategory,
+    //   CategoriesActions.deleteCategory,
+    //   (state) => ({ ...state, loading: false }),
+    // ),
+
     on(CategoriesActions.loadCategories, (state) => ({
       ...state,
       loading: true,
