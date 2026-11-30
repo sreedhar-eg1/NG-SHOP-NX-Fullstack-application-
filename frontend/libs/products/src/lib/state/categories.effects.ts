@@ -4,7 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 
 import { CategoriesService } from '../services/categories.service';
 import { CategoriesActions } from './categories.actions';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, concatMap, map, of, switchMap } from 'rxjs';
 
 @Injectable()
 export class CategoryEffects {
@@ -24,6 +24,26 @@ export class CategoryEffects {
               CategoriesActions.loadCategoriesFailure({
                 error: err?.message || 'Failed to load categories.',
               }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  createCategory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CategoriesActions.createCategory),
+      concatMap(({ category }) =>
+        this.categoriesService.createCategory(category).pipe(
+          map(
+            (category) => CategoriesActions.createCategorySuccess({ category }),
+            catchError((err) =>
+              of(
+                CategoriesActions.createCategoryFailure({
+                  error: err?.message || 'Failed to create category.',
+                }),
+              ),
             ),
           ),
         ),
