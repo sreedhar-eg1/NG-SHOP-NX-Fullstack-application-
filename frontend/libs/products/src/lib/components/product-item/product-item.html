@@ -15,9 +15,10 @@
     {{ item.price | currency }}
   </div>
   <p-button
-    label="Add to Cart"
+    [label]="item.countInStock > 0 ? 'Add to Cart' : 'Out of Stock'"
     icon="pi pi-shopping-cart"
     styleClass="w-full mt-auto"
+    [disabled]="item.countInStock === 0"
     (onClick)="addToCart.emit(item)"
   />
 </div>
