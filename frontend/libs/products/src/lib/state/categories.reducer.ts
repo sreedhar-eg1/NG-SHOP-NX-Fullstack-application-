@@ -49,4 +49,6 @@ export const categoriesFeature = createFeature({
       categoriesAdapter.removeOne(categoryId, state),
     ),
   ),
+  extraSelectors: ({ selectCategoryState }) =>
+    categoriesAdapter.getSelectors(selectCategoryState),
 });
