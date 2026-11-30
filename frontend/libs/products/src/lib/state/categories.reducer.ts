@@ -36,18 +36,50 @@ export const categoriesFeature = createFeature({
       error,
     })),
 
+    on(CategoriesActions.createCategory, (state) => ({
+      ...state,
+      loading: true,
+      error: null,
+    })),
     on(CategoriesActions.createCategorySuccess, (state, { category }) =>
-      categoriesAdapter.addOne(category, state),
+      categoriesAdapter.addOne(category, { ...state, loading: false }),
     ),
+    on(CategoriesActions.createCategoryFailure, (state, { error }) => ({
+      ...state,
+      loading: false,
+      error,
+    })),
+
+    on(CategoriesActions.updateCategory, (state) => ({
+      ...state,
+      loading: true,
+      error: null,
+    })),
     on(CategoriesActions.updateCategorySuccess, (state, { category }) =>
       categoriesAdapter.updateOne(
         { id: category.id ?? '', changes: category },
-        state,
+        { ...state, loading: false },
       ),
     ),
+    on(CategoriesActions.updateCategoryFailure, (state, { error }) => ({
+      ...state,
+      loading: false,
+      error,
+    })),
+
+    on(CategoriesActions.deleteCategory, (state) => ({
+      ...state,
+      loading: false,
+      error: null,
+    })),
     on(CategoriesActions.deleteCategorySuccess, (state, { categoryId }) =>
-      categoriesAdapter.removeOne(categoryId, state),
+      categoriesAdapter.removeOne(categoryId, { ...state, loading: false }),
     ),
+    on(CategoriesActions.deleteCategoryFailure, (state, { error }) => ({
+      ...state,
+      loading: false,
+      error,
+    })),
   ),
   extraSelectors: ({ selectCategoryState }) =>
     categoriesAdapter.getSelectors(selectCategoryState),
