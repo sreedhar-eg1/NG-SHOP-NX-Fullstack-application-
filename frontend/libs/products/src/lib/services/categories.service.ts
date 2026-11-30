@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import { environment } from '@frontend/ui';
 import { Observable } from 'rxjs';
+
+import { environment } from '@frontend/ui';
+
 import { Category } from '../models/category.model';
 
 @Injectable({ providedIn: 'root' })
