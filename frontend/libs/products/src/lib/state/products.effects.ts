@@ -5,7 +5,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProductsActions } from './products.actions';
 
 import { ProductsService } from '../services/products.service';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, concatMap, map, of, switchMap } from 'rxjs';
 
 @Injectable()
 export class ProductsEffects {
@@ -48,6 +48,24 @@ export class ProductsEffects {
             of(
               ProductsActions.loadProductByIDFailure({
                 error: err?.message || 'Failed to load product.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  createProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.createProduct),
+      concatMap(({ formData }) =>
+        this.productsService.createProduct(formData).pipe(
+          map((product) => ProductsActions.createProductSuccess({ product })),
+          catchError((err) =>
+            of(
+              ProductsActions.createProductFailure({
+                error: err?.message || 'Failed to create product.',
               }),
             ),
           ),
