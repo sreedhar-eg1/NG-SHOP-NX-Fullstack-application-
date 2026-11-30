@@ -29,4 +29,12 @@ export class ProductsEffects {
       ),
     ),
   );
+
+  // Automatically re-fetch filtered products whenever selectedCategoryIds changes
+  filterProductsByCategory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.setCategoryFilter),
+      map(({ categoryIds }) => ProductsActions.loadProducts({ categoryIds })),
+    ),
+  );
 }
