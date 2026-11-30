@@ -70,4 +70,26 @@ export class CategoryEffects {
       ),
     ),
   );
+
+  deleteCategory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CategoriesActions.deleteCategory),
+      concatMap(({ categoryId }) =>
+        this.categoriesService.deleteCategory(categoryId).pipe(
+          map((categoryId) =>
+            CategoriesActions.deleteCategorySuccess({
+              categoryId: categoryId as string,
+            }),
+          ),
+          catchError((err) =>
+            of(
+              CategoriesActions.deleteCategoryFailure({
+                error: err?.message || 'Failde to delete category.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
