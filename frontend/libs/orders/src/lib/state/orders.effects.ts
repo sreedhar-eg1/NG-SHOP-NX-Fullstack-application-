@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
-import { catchError, concatMap, map, of, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
 import { OrdersService } from '../services/orders.service';
 
@@ -109,6 +109,32 @@ export class OrdersEffects {
             of(
               OrderActions.deleteOrderFailure({
                 error: err?.message || 'Failed to delete order',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  loadDashboardStats$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadDashboardStats),
+      switchMap(() =>
+        forkJoin({
+          sales: this.ordersService.getTotalSales(),
+          count: this.ordersService.getOrdersCount(),
+        }).pipe(
+          map(({ sales, count }) =>
+            OrderActions.loadDashboardStatsSuccess({
+              totalSales: sales.totalsales,
+              orderCount: count.orderCount,
+            }),
+          ),
+          catchError((err) =>
+            of(
+              OrderActions.loadDashboardStatsFailure({
+                error: err?.message || 'Failed to load order stats.',
               }),
             ),
           ),
