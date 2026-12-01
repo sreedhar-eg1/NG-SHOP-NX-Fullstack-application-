@@ -1,0 +1,30 @@
+<div class="my-5">
+  <h3 class="mb-3">Categories</h3>
+
+  @if (error(); as errorMsg) {
+  <p-message severity="error" styleClass="w-full mb-3">
+    {{ errorMsg }}
+  </p-message>
+  }
+
+  <div class="grid">
+    @if (loading()) { @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+    <div class="col-6 md:col-2">
+      <p-skeleton height="5.5rem" borderRadius="8px" />
+    </div>
+    } } @else { @for (category of categories(); track category.id) {
+    <div class="col-6 md:col-2">
+      <a
+        [routerLink]="['/category', category.id]"
+        class="no-underline border-round p-3 flex flex-column align-items-center justify-content-center shadow-1 cursor-pointer"
+        [style.backgroundColor]="category.color || '#e2e8f0'"
+      >
+        <i
+          [class]="'pi ' + (category.icon || 'pi-tag') + ' text-2xl mb-2 text-900'"
+        ></i>
+        <span class="font-medium text-900">{{ category.name }}</span>
+      </a>
+    </div>
+    } }
+  </div>
+</div>
