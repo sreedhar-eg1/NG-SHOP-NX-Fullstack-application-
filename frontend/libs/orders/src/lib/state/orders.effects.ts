@@ -32,4 +32,22 @@ export class OrdersEffects {
       ),
     ),
   );
+
+  loadOrderById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadOrderByID),
+      switchMap(({ orderId }) =>
+        this.ordersService.getOrder(orderId).pipe(
+          map((order) => OrderActions.loadOrderByIDSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.loadOrderByIDFailure({
+                error: err?.message || 'Failed to load order by its ID.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
