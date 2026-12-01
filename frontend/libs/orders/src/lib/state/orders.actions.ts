@@ -18,7 +18,7 @@ export const OrderActions = createActionGroup({
     'Create Order Failure': props<{ error: string }>(),
 
     'Update Order Status': props<{ orderId: string; status: string }>(),
-    'Update Order Status Success': props<{ orders: Order[] }>(),
+    'Update Order Status Success': props<{ order: Order }>(),
     'Update Order Status Failure': props<{ error: string }>(),
 
     'Delete Order': props<{ orderId: string }>(),
@@ -26,7 +26,7 @@ export const OrderActions = createActionGroup({
     'Delete Order Failure': props<{ error: string }>(),
 
     'Load Dashboard Stats': emptyProps(),
-    'Load Dashboard Stats Success': props<{ totalsales: number }>(),
+    'Load Dashboard Stats Success': props<{ totalSales: number; orderCount: number }>(),
     'Load Dashboard Stats Failure': props<{ error: string }>(),
   },
 });
