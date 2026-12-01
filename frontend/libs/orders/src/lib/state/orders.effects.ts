@@ -96,4 +96,24 @@ export class OrdersEffects {
       ),
     ),
   );
+
+  deleteOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.deleteOrder),
+      concatMap(({ orderId }) =>
+        this.ordersService.deleteOrder(orderId).pipe(
+          map((orderId) =>
+            OrderActions.deleteOrderSuccess({ orderId: orderId as string }),
+          ),
+          catchError((err) =>
+            of(
+              OrderActions.deleteOrderFailure({
+                error: err?.message || 'Failed to delete order',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
