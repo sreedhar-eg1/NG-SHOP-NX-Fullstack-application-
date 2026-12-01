@@ -78,4 +78,22 @@ export class OrdersEffects {
       map(() => CartActions.clearCart()),
     ),
   );
+
+  updateOrderStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.updateOrderStatus),
+      concatMap(({ orderId, status }) =>
+        this.ordersService.updateOrderStatus(orderId, status).pipe(
+          map((order) => OrderActions.updateOrderStatusSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.updateOrderStatusFailure({
+                error: err?.message || 'Failed to update order status.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
