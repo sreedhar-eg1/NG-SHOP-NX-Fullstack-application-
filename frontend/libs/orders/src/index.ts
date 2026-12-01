@@ -1,3 +1,10 @@
-export * from './lib/orders/orders';
-
+export * from './lib/models/cart.model';
+export * from './lib/models/order.model';
+export * from './lib/services/orders.service';
+export * from './lib/state/cart-storage.metareducer';
+export * from './lib/state/cart.actions';
+export * from './lib/state/cart.reducer';
+export * from './lib/state/orders.actions';
+export * from './lib/state/orders.effects';
+export * from './lib/state/orders.reducer';
 export * from './lib/components/cart-icon';
