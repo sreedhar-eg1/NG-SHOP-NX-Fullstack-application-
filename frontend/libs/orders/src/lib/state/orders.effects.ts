@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, concatMap, map, of, switchMap, tap } from 'rxjs';
 
 import { OrdersService } from '../services/orders.service';
 
 import { OrderActions } from './orders.actions';
+import { CartActions } from './cart.actions';
 
 @Injectable()
 export class OrdersEffects {
@@ -48,6 +49,33 @@ export class OrdersEffects {
           ),
         ),
       ),
+    ),
+  );
+
+  createOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.createOrder),
+      concatMap(({ order }) =>
+        this.ordersService.createOrder(order).pipe(
+          map((order) => OrderActions.createOrderSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.createOrderFailure({
+                error: err?.message || 'Failed to create order.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Automatically clear cart & navigate to Thank You page after successful checkout
+  createOrderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.createOrderSuccess),
+      tap(() => this.router.navigate(['/success'])),
+      map(() => CartActions.clearCart()),
     ),
   );
 }
