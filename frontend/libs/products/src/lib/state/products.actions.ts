@@ -5,7 +5,7 @@ import { Product } from '../models/product.model';
 export const ProductsActions = createActionGroup({
   source: 'Products API',
   events: {
-    'Load Products': props<{ categoryIds: string[] }>(),
+    'Load Products': props<{ categoryIds?: string[] }>(),
     'Load Products Success': props<{ products: Product[] }>(),
     'Load Products Failure': props<{ error: string }>(),
 
