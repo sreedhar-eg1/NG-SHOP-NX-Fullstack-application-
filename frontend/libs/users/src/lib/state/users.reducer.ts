@@ -22,7 +22,7 @@ const initialState: UsersState = usersAdapter.getInitialState({
   error: null,
 });
 
-export const userFeature = createFeature({
+export const usersFeature = createFeature({
   name: 'users',
   reducer: createReducer(
     initialState,

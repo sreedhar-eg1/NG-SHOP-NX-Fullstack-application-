@@ -19,7 +19,7 @@ import Aura from '@primeng/themes/aura';
 import { AuthEffects, authFeature, jwtInterceptor } from '@frontend/users';
 import {
   categoriesFeature,
-  CategoryEffects,
+  CategoriesEffects,
   ProductsEffects,
   productsFeature,
 } from '@frontend/products';
@@ -60,7 +60,7 @@ export const appConfig: ApplicationConfig = {
     provideState(ordersFeature),
     provideEffects([
       AuthEffects,
-      CategoryEffects,
+      CategoriesEffects,
       ProductsEffects,
       OrdersEffects,
     ]),

@@ -16,7 +16,20 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 
-import { AuthEffects, authFeature, jwtInterceptor } from '@frontend/users';
+import {
+  AuthEffects,
+  authFeature,
+  jwtInterceptor,
+  UsersEffects,
+  usersFeature,
+} from '@frontend/users';
+import {
+  CategoriesEffects,
+  categoriesFeature,
+  ProductsEffects,
+  productsFeature,
+} from '@frontend/products';
+import { OrdersEffects, ordersFeature } from '@frontend/orders';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -38,7 +51,17 @@ export const appConfig: ApplicationConfig = {
       router: routerReducer,
     }),
     provideState(authFeature),
-    provideEffects([AuthEffects]),
+    provideState(usersFeature),
+    provideState(categoriesFeature),
+    provideState(productsFeature),
+    provideState(ordersFeature),
+    provideEffects([
+      AuthEffects,
+      UsersEffects,
+      CategoriesEffects,
+      ProductsEffects,
+      OrdersEffects,
+    ]),
     provideRouterStore(),
     provideStoreDevtools({
       maxAge: 25,
