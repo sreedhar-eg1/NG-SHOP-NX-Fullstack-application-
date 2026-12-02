@@ -1,0 +1,51 @@
+<div class="surface-card p-4 border-round shadow-1">
+  <h2 class="mt-0">{{ id() ? 'Edit Category' : 'Add Category' }}</h2>
+
+  <p-toolbar styleClass="mb-4">
+    <ng-template #end>
+      <p-button
+        [label]="id() ? 'Update' : 'Create'"
+        icon="pi pi-check"
+        class="mr-2"
+        [loading]="loading()"
+        [disabled]="form.invalid"
+        (onClick)="onSubmit()"
+      />
+      <p-button
+        label="Cancel"
+        icon="pi pi-times"
+        severity="secondary"
+        (onClick)="goBack()"
+      />
+    </ng-template>
+  </p-toolbar>
+
+  <form [formGroup]="form" class="grid formgrid">
+    <div class="field col-12 md:col-4">
+      <label for="name" class="block font-medium mb-2">Name</label>
+      <input
+        id="name"
+        type="text"
+        pInputText
+        formControlName="name"
+        class="w-full"
+      />
+    </div>
+    <div class="field col-12 md:col-4">
+      <label for="icon" class="block font-medium mb-2"
+        >PrimeIcon (e.g. pi-mobile)</label
+      >
+      <input
+        id="icon"
+        type="text"
+        pInputText
+        formControlName="icon"
+        class="w-full"
+      />
+    </div>
+    <div class="field col-12 md:col-4">
+      <label for="color" class="block font-medium mb-2">Color</label>
+      <p-colorpicker inputId="color" formControlName="color" />
+    </div>
+  </form>
+</div>
