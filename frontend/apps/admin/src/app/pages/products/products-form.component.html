@@ -1,0 +1,104 @@
+<div class="surface-card p-4 border-round shadow-1">
+  <h2 class="mt-0">{{ id() ? 'Edit Product' : 'Add Product' }}</h2>
+
+  <p-toolbar styleClass="mb-4">
+    <ng-template #end>
+      <p-button
+        [label]="id() ? 'Update' : 'Create'"
+        icon="pi pi-check"
+        class="mr-2"
+        [loading]="loading()"
+        [disabled]="form.invalid"
+        (onClick)="onSubmit()"
+      />
+      <p-button
+        label="Cancel"
+        icon="pi pi-times"
+        severity="secondary"
+        (onClick)="goBack()"
+      />
+    </ng-template>
+  </p-toolbar>
+
+  <form [formGroup]="form" class="grid formgrid">
+    <div class="field col-12 md:col-4">
+      <label for="name" class="block font-medium mb-2">Name</label>
+      <input type="text" pInputText formControlName="name" class="w-full" />
+    </div>
+    <div class="field col-12 md:col-4">
+      <label for="brand" class="block font-medium mb-2">Brand</label>
+      <input type="text" pInputText formControlName="brand" class="w-full" />
+    </div>
+    <div class="field col-12 md:col-4">
+      <label for="price" class="block font-medium mb-2">Price</label>
+      <p-inputnumber
+        formControlName="price"
+        mode="currency"
+        currency="USD"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div class="field col-12 md:col-4">
+      <label for="countInStock" class="block font-medium mb-2">Count In Stock</label>
+      <p-inputnumber
+        formControlName="countInStock"
+        [min]="0"
+        [max]="255"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="field col-12 md:col-4">
+      <label for="category" class="block font-medium mb-2">Category</label>
+      <p-select
+        [options]="categories()"
+        formControlName="category"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Select a Category"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="field col-12 md:col-4 flex flex-column justify-content-center">
+      <label for="isFeatured" class="block font-medium mb-2">Is Featured</label>
+      <p-toggleswitch formControlName="isFeatured" />
+    </div>
+
+    <div class="field col-12">
+      <label for="description" class="block font-medium mb-2">Short Description</label>
+      <textarea
+        pTextarea
+        formControlName="description"
+        rows="3"
+        class="w-full"
+      ></textarea>
+    </div>
+
+    <div class="field col-12">
+      <label for="richDescription" class="block font-medium mb-2">Rich Description</label>
+      <textarea
+        pTextarea
+        formControlName="richDescription"
+        rows="5"
+        class="w-full"
+      ></textarea>
+    </div>
+
+    <div class="field col-12">
+      <label for="image" class="block font-medium mb-2">Main Product Image</label>
+      <input
+        type="file"
+        accept="image/*"
+        (change)="onImageUpload($event)"
+        class="block mb-3"
+      />
+      @if (imagePreview(); as previewUrl) {
+        <img
+          [src]="previewUrl"
+          alt="Preview"
+          class="w-10rem border-round shadow-1"
+        />
+      }
+    </div>
+  </form>
+</div>
