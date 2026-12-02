@@ -1,0 +1,54 @@
+<div class="mb-4">
+  <h2 class="m-0">Dashboard</h2>
+  <p class="text-600 mt-1">Latest store metrics powered by NgRx</p>
+</div>
+
+<div class="grid">
+  <div class="col-12 md:col-3">
+    <div
+      class="p-4 border-round shadow-2 text-white bg-red-500 flex justify-content-between align-items-center"
+    >
+      <div>
+        <i class="pi pi-shopping-cart text-3xl mb-2 block"></i>
+        <span class="font-medium">Orders</span>
+      </div>
+      <span class="text-4xl font-bold">{{ orderCount() }}</span>
+    </div>
+  </div>
+
+  <div class="col-12 md:col-3">
+    <div
+      class="p-4 border-round shadow-2 text-white bg-blue-500 flex justify-content-between align-items-center"
+    >
+      <div>
+        <i class="pi pi-briefcase text-3xl mb-2 block"></i>
+        <span class="font-medium">Products</span>
+      </div>
+      <span class="text-4xl font-bold">{{ productsCount() }}</span>
+    </div>
+  </div>
+
+  <div class="col-12 md:col-3">
+    <div
+      class="p-4 border-round shadow-2 text-white bg-amber-500 flex justify-content-between align-items-center"
+    >
+      <div>
+        <i class="pi pi-users text-3xl mb-2 block"></i>
+        <span class="font-medium">Users</span>
+      </div>
+      <span class="text-4xl font-bold">{{ usersCount() }}</span>
+    </div>
+  </div>
+
+  <div class="col-12 md:col-3">
+    <div
+      class="p-4 border-round shadow-2 text-white bg-green-600 flex justify-content-between align-items-center"
+    >
+      <div>
+        <i class="pi pi-dollar text-3xl mb-2 block"></i>
+        <span class="font-medium">Total Sales</span>
+      </div>
+      <span class="text-3xl font-bold">{{ totalSales() | currency }}</span>
+    </div>
+  </div>
+</div>
