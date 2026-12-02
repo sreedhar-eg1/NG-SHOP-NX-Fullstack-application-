@@ -24,10 +24,10 @@ export const ORDER_STATUS: Record<
   string,
   {
     label: string;
-    color: 'info' | 'warning' | 'success' | 'danger' | 'secondary';
+    color: 'info' | 'warn' | 'success' | 'danger' | 'secondary';
   }
 > = {
-  Pending: { label: 'Pending', color: 'warning' },
+  Pending: { label: 'Pending', color: 'warn' },
   Processed: { label: 'Processed', color: 'info' },
   Shipped: { label: 'Shipped', color: 'info' },
   Delivered: { label: 'Delivered', color: 'success' },
