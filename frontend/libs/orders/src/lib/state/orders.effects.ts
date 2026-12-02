@@ -1,0 +1,145 @@
+import { inject, Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+
+import { catchError, concatMap, forkJoin, map, of, switchMap, tap } from 'rxjs';
+
+import { OrdersService } from '../services/orders.service';
+
+import { OrderActions } from './orders.actions';
+import { CartActions } from './cart.actions';
+
+@Injectable()
+export class OrdersEffects {
+  private actions$ = inject(Actions);
+  private ordersService = inject(OrdersService);
+  private router = inject(Router);
+
+  loadOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadOrders),
+      switchMap(() =>
+        this.ordersService.getOrders().pipe(
+          map((orders) => OrderActions.loadOrdersSuccess({ orders })),
+          catchError((err) =>
+            of(
+              OrderActions.loadOrdersFailure({
+                error: err?.message || 'Failed to load orders.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  loadOrderById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadOrderByID),
+      switchMap(({ orderId }) =>
+        this.ordersService.getOrder(orderId).pipe(
+          map((order) => OrderActions.loadOrderByIDSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.loadOrderByIDFailure({
+                error: err?.message || 'Failed to load order by its ID.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  createOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.createOrder),
+      concatMap(({ order }) =>
+        this.ordersService.createOrder(order).pipe(
+          map((order) => OrderActions.createOrderSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.createOrderFailure({
+                error: err?.message || 'Failed to create order.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Automatically clear cart & navigate to Thank You page after successful checkout
+  createOrderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.createOrderSuccess),
+      tap(() => this.router.navigate(['/success'])),
+      map(() => CartActions.clearCart()),
+    ),
+  );
+
+  updateOrderStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.updateOrderStatus),
+      concatMap(({ orderId, status }) =>
+        this.ordersService.updateOrderStatus(orderId, status).pipe(
+          map((order) => OrderActions.updateOrderStatusSuccess({ order })),
+          catchError((err) =>
+            of(
+              OrderActions.updateOrderStatusFailure({
+                error: err?.message || 'Failed to update order status.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  deleteOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.deleteOrder),
+      concatMap(({ orderId }) =>
+        this.ordersService.deleteOrder(orderId).pipe(
+          map((orderId) =>
+            OrderActions.deleteOrderSuccess({ orderId: orderId as string }),
+          ),
+          catchError((err) =>
+            of(
+              OrderActions.deleteOrderFailure({
+                error: err?.message || 'Failed to delete order',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  loadDashboardStats$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadDashboardStats),
+      switchMap(() =>
+        forkJoin({
+          sales: this.ordersService.getTotalSales(),
+          count: this.ordersService.getOrdersCount(),
+        }).pipe(
+          map(({ sales, count }) =>
+            OrderActions.loadDashboardStatsSuccess({
+              totalSales: sales.totalsales,
+              orderCount: count.orderCount,
+            }),
+          ),
+          catchError((err) =>
+            of(
+              OrderActions.loadDashboardStatsFailure({
+                error: err?.message || 'Failed to load order stats.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -11,7 +11,7 @@ export class ProductsService {
   private http = inject(HttpClient);
   private apiUrl = `${environment}/products`;
 
-  getProducts(categoryFilters: string[]): Observable<Product[]> {
+  getProducts(categoryFilters?: string[]): Observable<Product[]> {
     let params = new HttpParams();
 
     if (categoryFilters && categoryFilters.length > 0) {

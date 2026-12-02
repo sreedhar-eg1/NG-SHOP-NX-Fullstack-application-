@@ -7,7 +7,7 @@ import { CategoriesActions } from './categories.actions';
 import { catchError, concatMap, map, of, switchMap } from 'rxjs';
 
 @Injectable()
-export class CategoryEffects {
+export class CategoriesEffects {
   private actions$ = inject(Actions);
   private categoriesService = inject(CategoriesService);
 
