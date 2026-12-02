@@ -1,0 +1,42 @@
+<p-toast />
+<p-confirmdialog />
+
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside
+    class="w-16rem bg-gray-900 text-white flex flex-column p-3 flex-shrink-0"
+  >
+    <div
+      class="text-2xl font-bold mb-5 px-2 py-2 border-bottom-1 border-gray-700"
+    >
+      <i class="pi pi-shopping-bag text-primary mr-2"></i>NgShop Admin
+    </div>
+
+    <nav class="flex flex-column gap-2 flex-grow-1">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-primary text-white"
+          class="flex align-items-center gap-3 px-3 py-2 border-round text-gray-300 hover:bg-gray-800 no-underline transition-colors"
+        >
+          <i [class]="'pi ' + item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <button
+      type="button"
+      (click)="logout()"
+      class="flex align-items-center gap-3 px-3 py-2 border-round bg-transparent border-none text-red-400 hover:bg-gray-800 cursor-pointer text-left"
+    >
+      <i class="pi pi-sign-out"></i>
+      <span>Logout</span>
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-grow-1 p-4 surface-ground overflow-auto">
+    <router-outlet />
+  </main>
+</div>
