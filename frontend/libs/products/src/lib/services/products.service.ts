@@ -9,7 +9,7 @@ import { Product } from '../models/product.model';
 @Service()
 export class ProductsService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment}/products`;
+  private apiUrl = `${environment.apiUrl}/products`;
 
   getProducts(categoryFilters?: string[]): Observable<Product[]> {
     let params = new HttpParams();
