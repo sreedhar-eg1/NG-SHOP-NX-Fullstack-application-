@@ -7,7 +7,7 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { cartFeature } from '../state/cart.reducer';
 
 @Component({
-  selector: 'lib-cart-icon',
+  selector: 'ngshop-cart-icon',
   imports: [RouterLink, OverlayBadgeModule],
   templateUrl: './cart-icon.html',
   styleUrl: './cart-icon.css',
