@@ -1,0 +1,64 @@
+@if (order(); as currentOrder) {
+  <div class="surface-card p-4 border-round shadow-1">
+    <h2 class="mt-0">View Order #{{ currentOrder.id }}</h2>
+
+    <p-fieldset legend="Order Details" styleClass="mb-4">
+      <div class="grid">
+        <div class="col-12 md:col-4">
+          <strong>Order Date:</strong>
+          <p>{{ currentOrder.dateOrdered | date: 'medium' }}</p>
+        </div>
+        <div class="col-12 md:col-4">
+          <strong>Order Status:</strong>
+          <div class="mt-2">
+            <p-select
+              [options]="statusOptions"
+              [ngModel]="currentOrder.status"
+              (ngModelChange)="onStatusChange($event)"
+              optionLabel="label"
+              optionValue="value"
+            />
+          </div>
+        </div>
+        <div class="col-12 md:col-4">
+          <strong>Total Price:</strong>
+          <p class="text-primary font-bold text-xl">
+            {{ currentOrder.totalPrice | currency }}
+          </p>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Order Items" styleClass="mb-4">
+      <div class="grid font-bold border-bottom-1 surface-border pb-2 mb-2">
+        <div class="col-4">Product</div>
+        <div class="col-3">Brand</div>
+        <div class="col-2">Price</div>
+        <div class="col-1">Qty</div>
+        <div class="col-2">Subtotal</div>
+      </div>
+      @for (item of currentOrder.orderItems; track $index) {
+        <div class="grid py-2 border-bottom-1 surface-border">
+          <div class="col-4">{{ $any(item.product)?.name }}</div>
+          <div class="col-3">{{ $any(item.product)?.brand }}</div>
+          <div class="col-2">{{ $any(item.product)?.price | currency }}</div>
+          <div class="col-1">{{ item.quantity }}</div>
+          <div class="col-2 font-semibold">
+            {{ ($any(item.product)?.price || 0) * item.quantity | currency }}
+          </div>
+        </div>
+      }
+    </p-fieldset>
+
+    <p-fieldset legend="Shipping Address">
+      <p class="m-0">
+        {{ currentOrder.shippingAddress1 }} {{ currentOrder.shippingAddress2
+        }}<br />
+        {{ currentOrder.zip }} {{ currentOrder.city }}, {{ currentOrder.country
+        }}<br />
+        Phone: {{ currentOrder.phone }}
+      </p>
+    </p-fieldset>
+  </div>
+}
+`
