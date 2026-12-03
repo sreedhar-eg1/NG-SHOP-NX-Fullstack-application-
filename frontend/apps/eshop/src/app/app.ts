@@ -5,11 +5,9 @@ import { Store } from '@ngrx/store';
 
 import { AuthAction } from '@frontend/users';
 
-import { NxWelcome } from './nx-welcome';
-
 @Component({
-  imports: [NxWelcome, RouterModule],
-  selector: 'app-root',
+  imports: [RouterModule],
+  selector: 'eshop-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
