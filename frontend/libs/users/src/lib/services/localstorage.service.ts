@@ -23,7 +23,7 @@ export class LocalStorageService {
 
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      return Math.floor(Date.now() / 1000) > payload.exp;
+      return Math.floor(Date.now() / 1000) < payload.exp;
     } catch {
       return false;
     }
