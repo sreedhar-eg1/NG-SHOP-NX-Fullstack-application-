@@ -15,6 +15,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 // PrimeNG v18/v19+ Theme Setup
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
+import { MessageService } from 'primeng/api';
 
 import { AuthEffects, authFeature, jwtInterceptor } from '@frontend/users';
 import {
@@ -45,6 +46,7 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
+    MessageService,
 
     // Root NgRx Store & DevTools
     provideStore(
