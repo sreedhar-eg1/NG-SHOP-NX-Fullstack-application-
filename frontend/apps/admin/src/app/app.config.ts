@@ -15,6 +15,7 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 // PrimeNG v18/v19+ Theme Setup
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 import {
   AuthEffects,
@@ -68,5 +69,8 @@ export const appConfig: ApplicationConfig = {
       logOnly: !isDevMode(),
       autoPause: true,
     }),
+
+    MessageService,
+    ConfirmationService
   ],
 };
