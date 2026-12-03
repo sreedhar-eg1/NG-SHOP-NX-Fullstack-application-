@@ -1,0 +1,84 @@
+<div class="grid my-4">
+  <div class="col-12 md:col-8">
+    <div class="surface-card p-4 border-round shadow-1">
+      <h2 class="mt-0">Shipping Details</h2>
+      <form [formGroup]="form" (ngSubmit)="placeOrder()" class="grid formgrid">
+        <div class="field col-12 md:col-6">
+          <label for="phone" class="block font-medium mb-2">Phone Number</label>
+          <input
+            type="text"
+            pInputText
+            formControlName="phone"
+            class="w-full"
+          />
+        </div>
+        <div class="field col-12 md:col-6">
+          <label for="shippingAddress1" class="block font-medium mb-2">Street Address</label>
+          <input
+            type="text"
+            pInputText
+            formControlName="shippingAddress1"
+            class="w-full"
+          />
+        </div>
+        <div class="field col-12 md:col-6">
+          <label for="shippingAddress2" class="block font-medium mb-2"
+            >Apartment / Suite (Optional)</label
+          >
+          <input
+            type="text"
+            pInputText
+            formControlName="shippingAddress2"
+            class="w-full"
+          />
+        </div>
+        <div class="field col-12 md:col-6">
+          <label for="zip" class="block font-medium mb-2">Zip Code</label>
+          <input type="text" pInputText formControlName="zip" class="w-full" />
+        </div>
+        <div class="field col-12 md:col-6">
+          <label for="city" class="block font-medium mb-2">City</label>
+          <input type="text" pInputText formControlName="city" class="w-full" />
+        </div>
+        <div class="field col-12 md:col-6">
+          <label for="country" class="block font-medium mb-2">Country</label>
+          <input
+            type="text"
+            pInputText
+            formControlName="country"
+            class="w-full"
+          />
+        </div>
+        <div class="col-12 mt-2">
+          <p-button
+            type="submit"
+            label="Place Order"
+            icon="pi pi-check-circle"
+            [loading]="loading()"
+            [disabled]="form.invalid || cartItems().length === 0"
+          />
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 md:col-4">
+    <div class="surface-card p-4 border-round shadow-1">
+      <h3 class="mt-0">Order Summary</h3>
+      @for (item of cartItems(); track item.productId) {
+        <div class="flex justify-content-between text-sm mb-2">
+          <span>{{ item.product?.name }} x {{ item.quantity }}</span>
+          <span>{{
+            (item.product?.price || 0) * item.quantity | currency
+          }}</span>
+        </div>
+      }
+      <div
+        class="flex justify-content-between text-xl font-bold mt-3 pt-3 border-top-1 surface-border"
+      >
+        <span>Total</span>
+        <span class="text-primary">{{ totalPrice() | currency }}</span>
+      </div>
+    </div>
+  </div>
+</div>
