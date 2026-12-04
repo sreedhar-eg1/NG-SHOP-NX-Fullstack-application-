@@ -5,8 +5,9 @@ import { ProductDetailComponent } from './pages/product-detail/product-detail.co
 import { CartComponent } from './pages/cart/cart.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 
-import { authGuard, LoginComponent } from '@frontend/users';
+import { authGuard, LoginComponent, RegisterComponent } from '@frontend/users';
 import { OrderSuccessComponent } from './pages/order-success/order-success.component';
+import { MyOrdersComponent } from './pages/my-orders/my-orders.component';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
@@ -15,7 +16,9 @@ export const appRoutes: Route[] = [
   { path: 'products/:id', component: ProductDetailComponent },
   { path: 'cart', component: CartComponent },
   { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+  { path: 'my-orders', component: MyOrdersComponent, canActivate: [authGuard] },
   { path: 'success', component: OrderSuccessComponent },
   { path: 'login', component: LoginComponent, data: { redirectUrl: '/' } },
+  { path: 'register', component: RegisterComponent },
   { path: '**', redirectTo: '' },
 ];

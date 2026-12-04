@@ -52,6 +52,24 @@ export class OrdersEffects {
     ),
   );
 
+  loadUserOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.loadUserOrder),
+      switchMap(({ userId }) =>
+        this.ordersService.getUserOrders(userId).pipe(
+          map((orders) => OrderActions.loadUserOrderSuccess({ orders })),
+          catchError((err) =>
+            of(
+              OrderActions.loadUserOrderFailure({
+                error: err?.message || 'Failed to load user orders.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   createOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrderActions.createOrder),

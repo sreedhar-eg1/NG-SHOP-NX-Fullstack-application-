@@ -1,0 +1,71 @@
+<div class="my-4">
+  <h2 class="mt-0 mb-4">My Orders</h2>
+
+  @if (loading()) {
+    <div class="flex flex-column gap-3">
+      @for (n of [1, 2, 3]; track n) {
+        <p-skeleton height="8rem" borderRadius="8px" />
+      }
+    </div>
+  } @else {
+    @for (order of orders(); track order.id) {
+      <div class="surface-card p-4 border-round shadow-1 mb-3">
+        <div
+          class="flex flex-wrap justify-content-between align-items-center border-bottom-1 surface-border pb-3 mb-3 gap-2"
+        >
+          <div>
+            <span class="text-600 text-sm block">Order #{{ order.id }}</span>
+            <span class="font-medium"
+              >Placed on {{ order.dateOrdered | date: 'mediumDate' }}</span
+            >
+          </div>
+
+          <div class="flex align-items-center gap-3">
+            <span class="text-lg font-bold text-primary">{{
+              order.totalPrice | currency
+            }}</span>
+            <p-tag
+              [value]="
+                orderStatus[order.status || 'Pending']?.label || order.status
+              "
+              [severity]="
+                orderStatus[order.status || 'Pending']?.color || 'info'
+              "
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-column gap-2">
+          @for (item of order.orderItems; track $index) {
+            <div class="flex justify-content-between text-sm">
+              <span>
+                <strong>{{ $any(item.product)?.name }}</strong> &times;
+                {{ item.quantity }}
+              </span>
+              <span class="text-700">
+                {{
+                  ($any(item.product)?.price || 0) * item.quantity | currency
+                }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <div class="mt-3 pt-2 border-top-1 surface-border text-sm text-600">
+          <i class="pi pi-map-marker mr-1"></i>
+          Delivering to: {{ order.shippingAddress1 }}, {{ order.city }}
+          {{ order.zip }}, {{ order.country }}
+        </div>
+      </div>
+    } @empty {
+      <div class="surface-card p-6 border-round shadow-1 text-center">
+        <i class="pi pi-box text-6xl text-400 mb-3"></i>
+        <h3>No orders yet</h3>
+        <p class="text-600 mb-4">
+          Once you place an order, you can track its status right here.
+        </p>
+        <p-button label="Start Shopping" routerLink="/products" />
+      </div>
+    }
+  }
+</div>

@@ -35,6 +35,13 @@
       <ngshop-cart-icon />
 
       @if (isLoggedIn()) {
+        <a
+          routerLink="/my-orders"
+          routerLinkActive="text-primary font-semibold"
+          class="no-underline text-700 hover:text-primary"
+        >
+          My Orders
+        </a>
         <p-button
           label="Logout"
           icon="pi pi-sign-out"
