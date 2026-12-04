@@ -40,53 +40,98 @@ router.get("/:id", async (req: Request, res: Response) => {
 
 // POST create order & calculate totalPrice securely on backend
 router.post("/", async (req: Request, res: Response) => {
-  try {
-    let itemsInput: OrderItemInput[] = req.body.orderItems;
+  let orderItemsInput: OrderItemInput[] = req.body.orderItems;
 
-    const orderItemIds = await Promise.all(
-      itemsInput.map(async (item) => {
-        let newOrderItem = new OrderItem({
+  if (!Array.isArray(orderItemsInput) || orderItemsInput.length === 0) {
+    return res
+      .status(400)
+      .json({ message: "Order must contain at least one item" });
+  }
+
+  // Track decremented items so we can restore stock if a later item fails
+  const decrementedItems: OrderItemInput[] = [];
+
+  try {
+    // 1. Validate stock & atomically decrement countInStock for each item
+    for (const item of orderItemsInput) {
+      if (!mongoose.isValidObjectId(item.product) || item.quantity < 1) {
+        throw new Error(
+          `Invalid product or quantity for product ID: ${item.product}`,
+        );
+      }
+
+      const updatedProduct = await Product.findOneAndUpdate(
+        {
+          _id: item.product,
+          countInStock: { $gte: item.quantity },
+        },
+        {
+          $inc: { countInStock: -item.quantity },
+        },
+        { new: true },
+      );
+
+      if (!updatedProduct) {
+        const existing = await Product.findById(item.product).select(
+          "name countInStock",
+        );
+        const label = existing
+          ? `"${existing.name}" (only ${existing.countInStock} left in stock)`
+          : `product ${item.product}`;
+        throw new Error(`Insufficient stock for ${label}`);
+      }
+
+      decrementedItems.push(item);
+
+      // 2. Create OrderItem documents & calculate server-side totalPrice
+      let totalPrice = 0;
+      const orderItemIds: mongoose.Types.ObjectId[] = [];
+
+      for (const item of orderItemsInput) {
+        const newOrderItem = new OrderItem({
           quantity: item.quantity,
           product: item.product,
         });
+        const savedOrderItem = await newOrderItem.save();
+        orderItemIds.push(savedOrderItem._id as mongoose.Types.ObjectId);
 
-        newOrderItem = await newOrderItem.save();
-        return newOrderItem.id;
-      }),
-    );
-
-    const itemPrices = await Promise.all(
-      itemsInput.map(async (item) => {
-        let product = await Product.findById(item.product);
-        if (!product) {
-          throw new Error(`Product ${item.product} not found`);
+        const productDoc = await Product.findById(item.product).select("price");
+        if (productDoc) {
+          totalPrice += productDoc.price * item.quantity;
         }
+      }
 
-        return product.price * item.quantity;
-      }),
-    );
+      // 3. Create and save the Order
+      const order = new Order({
+        orderItems: orderItemIds,
+        shippingAddress1: req.body.shippingAddress1,
+        shippingAddress2: req.body.shippingAddress2,
+        city: req.body.city,
+        zip: req.body.zip,
+        country: req.body.country,
+        phone: req.body.phone,
+        status: req.body.status || "Pending",
+        totalPrice,
+        user: req.body.user,
+      });
 
-    const totalPrice = itemPrices.reduce((acc, price) => acc + price, 0);
+      const savedOrder = await order.save();
+      if (!savedOrder) {
+        throw new Error("The order could not be created");
+      }
 
-    let order = new Order({
-      orderItems: orderItemIds,
-      shippingAddress1: req.body.shippingAddress1,
-      shippingAddress2: req.body.shippingAddress2,
-      city: req.body.city,
-      zip: req.body.zip,
-      country: req.body.country,
-      phone: req.body.phone,
-      status: req.body.status || "Pending",
-      totalPrice,
-      user: req.body.user,
-    });
-
-    order = await order.save();
-    return res.status(201).json(order);
+      return res.status(201).json(savedOrder);
+    }
   } catch (error) {
-    return res
-      .status(400)
-      .json({ message: "Order could not be created", error });
+    for (const item of decrementedItems) {
+      await Product.findByIdAndUpdate(item.product, {
+        $inc: { countInStock: item.quantity },
+      });
+    }
+
+    const message =
+      error instanceof Error ? error.message : "Failed to process order";
+    return res.status(400).json({ message });
   }
 });
 
