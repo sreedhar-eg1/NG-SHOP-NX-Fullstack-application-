@@ -40,6 +40,20 @@ export const usersFeature = createFeature({
       error,
     })),
 
+    on(UsersActions.loadUserById, (state) => ({
+      ...state,
+      loading: true,
+      error: null,
+    })),
+    on(UsersActions.loadUserByIdSuccess, (state, { user }) =>
+      usersAdapter.upsertOne(user, { ...state, loading: false }),
+    ),
+    on(UsersActions.loadUserByIdFailure, (state, { error }) => ({
+      ...state,
+      loading: false,
+      error,
+    })),
+
     on(UsersActions.createUser, (state, { user }) =>
       usersAdapter.addOne(user, state),
     ),

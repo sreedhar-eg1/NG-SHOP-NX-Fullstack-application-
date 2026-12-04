@@ -9,6 +9,10 @@ export const UsersActions = createActionGroup({
     'Load Users Success': props<{ users: User[] }>(),
     'Load Users Failure': props<{ error: string }>(),
 
+    'Load User By Id': props<{ userId: string }>(),
+    'Load User By Id Success': props<{ user: User }>(),
+    'Load User By Id Failure': props<{ error: string }>(),
+
     'Create User': props<{ user: User }>(),
     'Create User Success': props<{ user: User }>(),
     'Create User Failure': props<{ error: string }>(),
