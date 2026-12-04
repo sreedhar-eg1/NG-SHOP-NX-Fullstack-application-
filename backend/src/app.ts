@@ -19,8 +19,29 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const api = process.env.API_URL || "/api/v1";
 
+const allowedOrigins = [
+  'http://localhost:4200', // Local eshop
+  'http://localhost:4201', // Local admin
+  ...(process.env.FRONTEND_URLS
+    ? process.env.FRONTEND_URLS.split(',').map((url) => url.trim())
+    : []),
+];
+
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no Origin header (curl, Postman, Render health checks)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+      }
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 app.use(express.json());
 app.use(morgon("tiny"));
 app.use(authJwt());
@@ -54,3 +75,5 @@ mongoose
     });
   })
   .catch((err) => console.error("MongoDB connection error:", err));
+
+  export default app;
