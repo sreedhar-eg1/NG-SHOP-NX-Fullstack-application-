@@ -7,4 +7,4 @@ export * from './lib/state/cart.reducer';
 export * from './lib/state/orders.actions';
 export * from './lib/state/orders.effects';
 export * from './lib/state/orders.reducer';
-export * from './lib/components/cart-icon';
+export * from './lib/components/cartIcon/cart-icon';

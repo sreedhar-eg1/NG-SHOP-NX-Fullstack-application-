@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
-import { cartFeature } from '../state/cart.reducer';
+import { cartFeature } from '../../state/cart.reducer';
 
 @Component({
   selector: 'ngshop-cart-icon',
