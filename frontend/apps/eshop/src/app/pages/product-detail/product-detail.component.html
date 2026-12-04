@@ -47,15 +47,23 @@
           {{ item.price | currency }}
         </div>
 
-        <div class="mb-4">
-          <p-tag
-            [value]="
-              item.countInStock > 0
-                ? 'In Stock (' + item.countInStock + ')'
-                : 'Out of Stock'
-            "
-            [severity]="item.countInStock > 0 ? 'success' : 'danger'"
-          />
+        <div class="mb-4 flex align-items-center gap-2">
+          @if (item.countInStock === 0) {
+            <p-tag value="Out of Stock" severity="danger" />
+          } @else if (item.countInStock <= 5) {
+            <p-tag
+              [value]="
+                'Only ' + item.countInStock + ' left in stock — order soon!'
+              "
+              severity="warn"
+              icon="pi pi-exclamation-triangle"
+            />
+          } @else {
+            <p-tag
+              [value]="'In Stock (' + item.countInStock + ')'"
+              severity="success"
+            />
+          }
         </div>
 
         <div class="flex align-items-center gap-3 mb-4">
