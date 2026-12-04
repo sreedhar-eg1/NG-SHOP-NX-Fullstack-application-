@@ -56,4 +56,14 @@ export class ProductsService {
   getFeaturedProducts(count: number): Observable<Product[]> {
     return this.http.get<Product[]>(`${this.apiUrl}/get/featured/${count}`);
   }
+
+  addProductReview(
+    productId: string,
+    review: { rating: number; comment: string },
+  ): Observable<Product> {
+    return this.http.post<Product>(
+      `${this.apiUrl}/${productId}/reviews`,
+      review,
+    );
+  }
 }
