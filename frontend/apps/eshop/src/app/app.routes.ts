@@ -8,6 +8,7 @@ import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { authGuard, LoginComponent, RegisterComponent } from '@frontend/users';
 import { OrderSuccessComponent } from './pages/order-success/order-success.component';
 import { MyOrdersComponent } from './pages/my-orders/my-orders.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
@@ -20,5 +21,6 @@ export const appRoutes: Route[] = [
   { path: 'success', component: OrderSuccessComponent },
   { path: 'login', component: LoginComponent, data: { redirectUrl: '/' } },
   { path: 'register', component: RegisterComponent },
+  { path: 'profile', component: ProfileComponent },
   { path: '**', redirectTo: '' },
 ];
