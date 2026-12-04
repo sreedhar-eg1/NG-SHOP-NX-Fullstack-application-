@@ -3,12 +3,22 @@ import { Router } from '@angular/router';
 
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
-import { catchError, concatMap, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  forkJoin,
+  map,
+  mergeMap,
+  of,
+  switchMap,
+  tap,
+} from 'rxjs';
 
 import { OrdersService } from '../services/orders.service';
 
 import { OrderActions } from './orders.actions';
 import { CartActions } from './cart.actions';
+import { ProductsActions } from '@frontend/products';
 
 @Injectable()
 export class OrdersEffects {
@@ -93,7 +103,18 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrderActions.createOrderSuccess),
       tap(() => this.router.navigate(['/success'])),
-      map(() => CartActions.clearCart()),
+      mergeMap(({ order }) => {
+        const purchasedItems = (order.orderItems ?? []).map((item) => ({
+          productId:
+            typeof item.product === 'string' ? item.product : item.product.id!,
+          quantity: item.quantity,
+        }));
+
+        return [
+          CartActions.clearCart(),
+          ProductsActions.decrementStock({ items: purchasedItems }),
+        ];
+      }),
     ),
   );
 

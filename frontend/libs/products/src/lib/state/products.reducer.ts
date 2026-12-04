@@ -72,6 +72,24 @@ export const productsFeature = createFeature({
       productsAdapter.removeOne(productId, { ...state, loading: false }),
     ),
 
+    on(ProductsActions.decrementStock, (state, { items }) => {
+      const updates = items
+        .map(({ productId, quantity }) => {
+          const existing = state.entities[productId];
+          if (!existing) return null;
+
+          return {
+            id: productId,
+            changes: {
+              countInStock: Math.max(0, existing.countInStock - quantity),
+            },
+          };
+        })
+        .filter((u): u is NonNullable<typeof u> => u !== null);
+
+      return productsAdapter.updateMany(updates, state);
+    }),
+
     on(
       ProductsActions.loadProductsFailure,
       ProductsActions.loadProductByIDFailure,
