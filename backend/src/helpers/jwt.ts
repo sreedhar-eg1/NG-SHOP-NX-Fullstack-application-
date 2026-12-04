@@ -23,9 +23,26 @@ export function authJwt() {
 }
 
 async function isRevokedCallback(
-  _req: Request,
+  req: Request,
   token: Jwt | undefined,
 ): Promise<boolean> {
-  const payload = token?.payload as { isAdmin: boolean } | undefined;
-  return !payload?.isAdmin;
+  const payload = token?.payload as
+    | { userId?: string; isAdmin?: boolean }
+    | undefined;
+
+  // Admins have full access
+  if (payload?.isAdmin) {
+    return false;
+  }
+
+  // Allow logged-in customers to read or update their own user record
+  const isUserSelfRoute =
+    (req.originalUrl.startsWith("/api/v1/users") && req.method === "GET") ||
+    req.method === "PUT";
+
+  if (isUserSelfRoute && payload?.userId) {
+    return false;
+  }
+
+  return true;
 }
