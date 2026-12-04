@@ -27,6 +27,12 @@
     >
       {{ product().name }}
     </a>
+
+    <div class="flex align-items-center gap-2 mb-2">
+      <p-rating [ngModel]="product().rating || 0" [readonly]="true" />
+      <span class="text-600 text-sm">({{ product().numReviews || 0 }})</span>
+    </div>
+
     <div class="text-primary font-bold text-lg mb-3">
       {{ product().price | currency }}
     </div>
