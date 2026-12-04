@@ -44,5 +44,13 @@ async function isRevokedCallback(
     return false;
   }
 
+  const isProductReviewRoute =
+    /^\/api\/v1\/products\/[a-fA-F0-9]{24}\/reviews$/.test(req.originalUrl) &&
+    req.method === "POST";
+
+  if (isProductReviewRoute && payload?.userId) {
+    return false;
+  }
+
   return true;
 }
