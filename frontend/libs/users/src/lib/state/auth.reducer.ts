@@ -35,7 +35,7 @@ export const authFeature = createFeature({
     ),
     on(AuthAction.buildUserSessionFailure, () => initialState),
 
-    on(AuthAction.login, (state) => ({
+    on(AuthAction.login, AuthAction.register, (state) => ({
       ...state,
       loading: true,
       error: null,
@@ -49,11 +49,21 @@ export const authFeature = createFeature({
       loading: false,
       error: null,
     })),
-    on(AuthAction.loginFailure, (state, { error }) => ({
+    on(AuthAction.registerSuccess, (state, {user}) => ({
       ...state,
+      email: user.email,
       loading: false,
-      error,
+      error: null,
     })),
+    on(
+      AuthAction.loginFailure,
+      AuthAction.registerFailure,
+      (state, { error }) => ({
+        ...state,
+        loading: false,
+        error,
+      }),
+    ),
     on(AuthAction.logout, () => initialState),
   ),
   extraSelectors: ({ selectToken }) => ({
