@@ -72,6 +72,24 @@ export const productsFeature = createFeature({
       productsAdapter.removeOne(productId, { ...state, loading: false }),
     ),
 
+    on(ProductsActions.addReview, (state) => ({
+      ...state,
+      loading: true,
+      error: null,
+    })),
+    on(ProductsActions.addReviewSuccess, (state, { product }) =>
+      productsAdapter.upsertOne(product, {
+        ...state,
+        loading: false,
+        error: null,
+      }),
+    ),
+    on(ProductsActions.addReviewFailure, (state, { error }) => ({
+      ...state,
+      loading: false,
+      error,
+    })),
+
     on(ProductsActions.decrementStock, (state, { items }) => {
       const updates = items
         .map(({ productId, quantity }) => {

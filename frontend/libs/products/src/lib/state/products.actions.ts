@@ -27,6 +27,13 @@ export const ProductsActions = createActionGroup({
     'Delete Product Success': props<{ productId: string }>(),
     'Delete Product Failure': props<{ error: string }>(),
 
+    'Add Review': props<{
+      productId: string;
+      review: { rating: number; comment: string };
+    }>(),
+    'Add Review Success': props<{ product: Product }>(),
+    'Add Review Failure': props<{ error: string }>(),
+
     'Decrement Stock': props<{
       items: Array<{ productId: string; quantity: number }>;
     }>(),
