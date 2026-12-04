@@ -32,6 +32,7 @@ export const ordersFeature = createFeature({
     on(
       OrderActions.loadOrders,
       OrderActions.loadOrderByID,
+      OrderActions.loadUserOrder,
       OrderActions.createOrder,
       OrderActions.updateOrderStatus,
       OrderActions.deleteOrder,
@@ -49,6 +50,9 @@ export const ordersFeature = createFeature({
     ),
     on(OrderActions.loadOrderByIDSuccess, (state, { order }) =>
       ordersAdapter.upsertOne(order, { ...state, loading: false }),
+    ),
+    on(OrderActions.loadUserOrderSuccess, (state, { orders }) =>
+      ordersAdapter.setAll(orders, { ...state, loading: false }),
     ),
     on(OrderActions.createOrderSuccess, (state, { order }) =>
       ordersAdapter.addOne(order, { ...state, loading: false }),
@@ -75,6 +79,7 @@ export const ordersFeature = createFeature({
     on(
       OrderActions.loadOrdersFailure,
       OrderActions.loadOrderByIDFailure,
+      OrderActions.loadUserOrderFailure,
       OrderActions.createOrderFailure,
       OrderActions.updateOrderStatusFailure,
       OrderActions.deleteOrderFailure,
