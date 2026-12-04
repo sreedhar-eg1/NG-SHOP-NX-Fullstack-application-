@@ -5,8 +5,8 @@ import { Store } from '@ngrx/store';
 
 import { AuthAction } from '@frontend/users';
 
-import { FooterComponent } from './shared/footer.component';
-import { HeaderComponent } from './shared/header.component';
+import { FooterComponent } from './shared/footer/footer.component';
+import { HeaderComponent } from './shared/header/header.component';
 
 import { ToastModule } from 'primeng/toast';
 
