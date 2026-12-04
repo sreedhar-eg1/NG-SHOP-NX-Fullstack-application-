@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://ngshop-backend.onrender.com/api/v1',
+  apiUrl: 'https://ng-shop-nx-fullstack-application-nn.vercel.app/api/v1',
 };
