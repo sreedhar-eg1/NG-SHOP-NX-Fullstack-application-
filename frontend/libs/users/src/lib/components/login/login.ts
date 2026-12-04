@@ -7,8 +7,8 @@ import { Message } from 'primeng/message';
 import { Button } from 'primeng/button';
 
 import { Store } from '@ngrx/store';
-import { authFeature } from '../state/auth.reducer';
-import { AuthAction } from '../state/auth.actions';
+import { authFeature } from '../../state/auth.reducer';
+import { AuthAction } from '../../state/auth.actions';
 
 @Component({
   selector: 'ngshop-login',

@@ -1,6 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
-import { LoginResponse } from '../models/user.model';
+import { LoginResponse, User } from '../models/user.model';
 
 export const AuthAction = createActionGroup({
   source: 'Auth',
@@ -16,6 +16,10 @@ export const AuthAction = createActionGroup({
     Login: props<{ email: string; password: string; redirectUrl: string }>(),
     'Login Success': props<{ response: LoginResponse; redirectUrl?: string }>(),
     'Login Failure': props<{ error: string }>(),
+
+    Register: props<{ user: User }>(),
+    'Register Success': props<{ user: User }>(),
+    'Register Failure': props<{ error: string }>(),
 
     Logout: emptyProps(),
   },

@@ -1,0 +1,93 @@
+@if (product(); as item) {
+  <div class="surface-card p-4 border-round shadow-1 my-4">
+    <div class="grid">
+      <!-- Main & Thumbnail Gallery -->
+      <div class="col-12 md:col-5">
+        <img
+          [src]="activeImage() || item.image"
+          [alt]="item.name"
+          class="w-full border-round shadow-1 mb-3"
+          style="max-height: 400px; object-fit: cover"
+        />
+        @if (item.images?.length) {
+          <div class="flex gap-2 flex-wrap">
+            @for (img of [item.image, ...(item.images || [])]; track img) {
+              @if (img) {
+                <button
+                  type="button"
+                  pButton
+                  [text]="true"
+                  class="p-0 w-4rem h-4rem border-round overflow-hidden border-2"
+                  [class.border-primary]="(activeImage() || item.image) === img"
+                  [class.surface-border]="(activeImage() || item.image) !== img"
+                  (click)="activeImage.set(img)"
+                >
+                  <img
+                    [src]="img"
+                    alt="Thumbnail"
+                    class="w-full h-full block"
+                    style="object-fit: cover"
+                  />
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Details & Purchase Box -->
+      <div class="col-12 md:col-7 flex flex-column">
+        <span class="text-600 uppercase text-sm font-semibold">{{
+          item.brand
+        }}</span>
+        <h1 class="mt-1 mb-2">{{ item.name }}</h1>
+        <p class="text-700 line-height-3 mb-3">{{ item.description }}</p>
+
+        <div class="text-3xl font-bold text-primary mb-3">
+          {{ item.price | currency }}
+        </div>
+
+        <div class="mb-4">
+          <p-tag
+            [value]="
+              item.countInStock > 0
+                ? 'In Stock (' + item.countInStock + ')'
+                : 'Out of Stock'
+            "
+            [severity]="item.countInStock > 0 ? 'success' : 'danger'"
+          />
+        </div>
+
+        <div class="flex align-items-center gap-3 mb-4">
+          <label for="quantity" class="font-medium">Quantity:</label>
+          <p-inputnumber
+            [ngModel]="quantity()"
+            (ngModelChange)="quantity.set($event)"
+            [showButtons]="true"
+            buttonLayout="horizontal"
+            [min]="1"
+            [max]="item.countInStock || 1"
+            inputStyleClass="w-3rem text-center"
+          />
+        </div>
+
+        <p-button
+          label="Add to Cart"
+          icon="pi pi-shopping-cart"
+          size="large"
+          [disabled]="item.countInStock === 0"
+          (onClick)="addToCart()"
+        />
+      </div>
+    </div>
+
+    @if (item.richDescription) {
+      <div class="mt-5 pt-4 border-top-1 surface-border">
+        <h3>Product Description</h3>
+        <p class="text-700 line-height-3 white-space-pre-line">
+          {{ item.richDescription }}
+        </p>
+      </div>
+    }
+  </div>
+}

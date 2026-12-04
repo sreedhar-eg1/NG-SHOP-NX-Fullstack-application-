@@ -1,0 +1,30 @@
+<!-- Hero Banner -->
+<section
+  class="bg-primary-50 border-round-xl p-5 my-4 flex flex-column md:flex-row align-items-center justify-content-between gap-4"
+>
+  <div class="max-w-30rem">
+    <span class="text-primary font-semibold uppercase text-sm tracking-wider"
+      >New Season Arrivals</span
+    >
+    <h1 class="text-4xl md:text-5xl font-bold text-900 my-3 line-height-2">
+      Top Tech & Lifestyle Gear Delivered Fast
+    </h1>
+    <p class="text-700 line-height-3 mb-4">
+      Explore curated electronics, accessories, and everyday essentials with
+      instant checkout.
+    </p>
+    <p-button
+      label="Shop All Products"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      routerLink="/products"
+    />
+  </div>
+  <div class="text-center">
+    <i class="pi pi-shopping-bag text-primary" style="font-size: 9rem"></i>
+  </div>
+</section>
+
+<!-- Reusable Library Components -->
+<ngshop-categories-banner />
+<ngshop-featured-products (addToCart)="onAddToCart($event)" />

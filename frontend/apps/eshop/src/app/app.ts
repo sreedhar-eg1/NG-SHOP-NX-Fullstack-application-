@@ -5,18 +5,21 @@ import { Store } from '@ngrx/store';
 
 import { AuthAction } from '@frontend/users';
 
-import { NxWelcome } from './nx-welcome';
+import { FooterComponent } from './shared/footer.component';
+import { HeaderComponent } from './shared/header.component';
+
+import { ToastModule } from 'primeng/toast';
 
 @Component({
-  imports: [NxWelcome, RouterModule],
-  selector: 'app-root',
+  imports: [RouterModule, FooterComponent, HeaderComponent, ToastModule],
+  selector: 'eshop-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
-  private store = inject(Store)
+  private store = inject(Store);
 
   ngOnInit(): void {
-      this.store.dispatch(AuthAction.buildUserSession())
+    this.store.dispatch(AuthAction.buildUserSession());
   }
 }

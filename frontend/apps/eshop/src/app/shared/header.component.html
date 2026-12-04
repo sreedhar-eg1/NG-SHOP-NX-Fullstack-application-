@@ -1,0 +1,56 @@
+<header class="surface-card shadow-1 sticky top-0 z-5">
+  <div
+    class="max-w-7xl mx-auto px-4 py-3 flex align-items-center justify-content-between"
+  >
+    <!-- Logo -->
+    <a
+      routerLink="/"
+      class="no-underline text-900 font-bold text-2xl flex align-items-center gap-2"
+    >
+      <i class="pi pi-shopping-bag text-primary text-3xl"></i>
+      <span>NgShop</span>
+    </a>
+
+    <!-- Navigation Links -->
+    <nav class="hidden md:flex align-items-center gap-4">
+      <a
+        routerLink="/"
+        routerLinkActive="text-primary font-semibold"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="no-underline text-700 hover:text-primary"
+      >
+        Home
+      </a>
+      <a
+        routerLink="/products"
+        routerLinkActive="text-primary font-semibold"
+        class="no-underline text-700 hover:text-primary"
+      >
+        Products
+      </a>
+    </nav>
+
+    <!-- Cart Badge & Auth Controls -->
+    <div class="flex align-items-center gap-4">
+      <ngshop-cart-icon />
+
+      @if (isLoggedIn()) {
+        <p-button
+          label="Logout"
+          icon="pi pi-sign-out"
+          severity="secondary"
+          [text]="true"
+          size="small"
+          (onClick)="logout()"
+        />
+      } @else {
+        <p-button
+          label="Sign In"
+          icon="pi pi-user"
+          size="small"
+          routerLink="/login"
+        />
+      }
+    </div>
+  </div>
+</header>

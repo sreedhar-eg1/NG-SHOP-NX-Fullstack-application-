@@ -7,7 +7,7 @@ import { AuthService } from '../services/auth.service';
 import { LocalStorageService } from '../services/localstorage.service';
 
 import { AuthAction } from './auth.actions';
-import { catchError, exhaustMap, map, of, tap } from 'rxjs';
+import { catchError, concatMap, exhaustMap, map, of, tap } from 'rxjs';
 
 @Injectable()
 export class AuthEffects {
@@ -63,6 +63,37 @@ export class AuthEffects {
         tap(({ response, redirectUrl }) => {
           this.localStorage.setToken(response.token);
           this.router.navigateByUrl(redirectUrl || '/');
+        }),
+      ),
+    { dispatch: false },
+  );
+
+  register$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthAction.register),
+      concatMap(({ user }) =>
+        this.authService.register(user).pipe(
+          map((createdUser) =>
+            AuthAction.registerSuccess({ user: createdUser }),
+          ),
+          catchError((err) =>
+            of(
+              AuthAction.registerFailure({
+                error: err?.message || 'Failed to register user.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  registerSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AuthAction.registerSuccess),
+        tap(() => {
+          this.router.navigate(['/login']);
         }),
       ),
     { dispatch: false },

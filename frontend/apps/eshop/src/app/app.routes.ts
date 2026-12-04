@@ -1,7 +1,21 @@
 import { Route } from '@angular/router';
-import { LoginComponent } from '@frontend/users';
+import { HomeComponent } from './pages/home/home.component';
+import { ProductsListComponent } from './pages/products-list/products-list.component';
+import { ProductDetailComponent } from './pages/product-detail/product-detail.component';
+import { CartComponent } from './pages/cart/cart.component';
+import { CheckoutComponent } from './pages/checkout/checkout.component';
+
+import { authGuard, LoginComponent } from '@frontend/users';
+import { OrderSuccessComponent } from './pages/order-success/order-success.component';
 
 export const appRoutes: Route[] = [
+  { path: '', component: HomeComponent },
+  { path: 'products', component: ProductsListComponent },
+  { path: 'category/:categoryId', component: ProductsListComponent },
+  { path: 'products/:id', component: ProductDetailComponent },
+  { path: 'cart', component: CartComponent },
+  { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+  { path: 'success', component: OrderSuccessComponent },
   { path: 'login', component: LoginComponent, data: { redirectUrl: '/' } },
-  // Home, ProductList, ProductDetail, Cart, Checkout routes will go here
+  { path: '**', redirectTo: '' },
 ];

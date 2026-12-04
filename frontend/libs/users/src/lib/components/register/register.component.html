@@ -1,0 +1,108 @@
+<div
+  class="flex align-items-center justify-content-center min-h-screen surface-ground p-3"
+>
+  <div class="surface-card p-5 border-round shadow-2 w-full max-w-30rem">
+    <div class="text-center mb-4">
+      <i class="pi pi-user-plus text-primary text-4xl mb-2"></i>
+      <h2 class="m-0">Create Account</h2>
+      <p class="text-600 mt-1">
+        Join NgShop to track orders and checkout faster
+      </p>
+    </div>
+
+    @if (error(); as errorMsg) {
+      <p-message severity="error" class="block w-full mb-3">
+        {{ errorMsg }}
+      </p-message>
+    }
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="flex flex-column gap-3"
+    >
+      <div>
+        <label for="name" class="block font-medium mb-1">Full Name</label>
+        <input
+          id="name"
+          type="text"
+          pInputText
+          formControlName="name"
+          class="w-full"
+        />
+      </div>
+
+      <div>
+        <label for="email" class="block font-medium mb-1">Email</label>
+        <input
+          id="email"
+          type="email"
+          pInputText
+          formControlName="email"
+          class="w-full"
+        />
+      </div>
+
+      <div>
+        <label for="phone" class="block font-medium mb-1">Phone Number</label>
+        <input
+          id="phone"
+          type="text"
+          pInputText
+          formControlName="phone"
+          class="w-full"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block font-medium mb-1">Password</label>
+        <p-password
+          inputId="password"
+          formControlName="password"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+      </div>
+
+      <div class="grid formgrid">
+        <div class="col-6">
+          <label for="city" class="block font-medium mb-1">City</label>
+          <input
+            id="city"
+            type="text"
+            pInputText
+            formControlName="city"
+            class="w-full"
+          />
+        </div>
+        <div class="col-6">
+          <label for="country" class="block font-medium mb-1">Country</label>
+          <input
+            id="country"
+            type="text"
+            pInputText
+            formControlName="country"
+            class="w-full"
+          />
+        </div>
+      </div>
+
+      <p-button
+        type="submit"
+        label="Create Account"
+        icon="pi pi-check"
+        styleClass="w-full mt-2"
+        [loading]="loading()"
+        [disabled]="form.invalid"
+      />
+    </form>
+
+    <div class="text-center mt-4 text-sm text-600">
+      Already have an account?
+      <a routerLink="/login" class="text-primary font-semibold no-underline"
+        >Sign In</a
+      >
+    </div>
+  </div>
+</div>
