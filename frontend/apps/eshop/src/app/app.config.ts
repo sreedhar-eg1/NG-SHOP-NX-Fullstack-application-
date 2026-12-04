@@ -17,7 +17,13 @@ import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 
-import { AuthEffects, authFeature, jwtInterceptor } from '@frontend/users';
+import {
+  AuthEffects,
+  authFeature,
+  jwtInterceptor,
+  UsersEffects,
+  usersFeature,
+} from '@frontend/users';
 import {
   categoriesFeature,
   CategoriesEffects,
@@ -56,12 +62,14 @@ export const appConfig: ApplicationConfig = {
       { metaReducers: [cartStorageMetaReducer] },
     ),
     provideState(authFeature),
+    provideState(usersFeature),
     provideState(categoriesFeature),
     provideState(productsFeature),
     provideState(cartFeature),
     provideState(ordersFeature),
     provideEffects([
       AuthEffects,
+      UsersEffects,
       CategoriesEffects,
       ProductsEffects,
       OrdersEffects,
