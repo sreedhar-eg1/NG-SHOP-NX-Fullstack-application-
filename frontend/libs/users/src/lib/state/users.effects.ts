@@ -28,6 +28,24 @@ export class UsersEffects {
     ),
   );
 
+  loadUserById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UsersActions.loadUserById),
+      switchMap(({ userId }) =>
+        this.usersService.getUser(userId).pipe(
+          map((user) => UsersActions.loadUserByIdSuccess({ user })),
+          catchError((err) =>
+            of(
+              UsersActions.loadUserByIdFailure({
+                error: err?.message || 'Failed to load user by ID.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   createUser$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UsersActions.createUser),

@@ -47,15 +47,23 @@
           {{ item.price | currency }}
         </div>
 
-        <div class="mb-4">
-          <p-tag
-            [value]="
-              item.countInStock > 0
-                ? 'In Stock (' + item.countInStock + ')'
-                : 'Out of Stock'
-            "
-            [severity]="item.countInStock > 0 ? 'success' : 'danger'"
-          />
+        <div class="mb-4 flex align-items-center gap-2">
+          @if (item.countInStock === 0) {
+            <p-tag value="Out of Stock" severity="danger" />
+          } @else if (item.countInStock <= 5) {
+            <p-tag
+              [value]="
+                'Only ' + item.countInStock + ' left in stock — order soon!'
+              "
+              severity="warn"
+              icon="pi pi-exclamation-triangle"
+            />
+          } @else {
+            <p-tag
+              [value]="'In Stock (' + item.countInStock + ')'"
+              severity="success"
+            />
+          }
         </div>
 
         <div class="flex align-items-center gap-3 mb-4">
@@ -89,5 +97,97 @@
         </p>
       </div>
     }
+
+    <div class="mt-5 pt-4 border-top-1 surface-border">
+      <h3 class="mt-0 mb-3">Customer Reviews ({{ item.numReviews || 0 }})</h3>
+
+      <div class="grid">
+        <!-- Write a Review -->
+        <div class="col-12 md:col-5">
+          <div class="surface-ground p-4 border-round">
+            <h4 class="mt-0 mb-3">Write a Review</h4>
+
+            @if (!isLoggedIn()) {
+              <p class="text-600 line-height-3 mb-3">
+                Please sign in to share your feedback on this product.
+              </p>
+              <p-button
+                label="Sign In to Review"
+                icon="pi pi-user"
+                routerLink="/login"
+                size="small"
+              />
+            } @else if (hasUserReviewed()) {
+              <p-message
+                severity="info"
+                text="You have already submitted a review for this product."
+                styleClass="w-full"
+              />
+            } @else {
+              @if (error(); as err) {
+                <p-message severity="error" class="block w-full mb-3">
+                  {{ err }}
+                </p-message>
+              }
+
+              <form
+                [formGroup]="reviewForm"
+                (ngSubmit)="submitReview()"
+                class="flex flex-column gap-3"
+              >
+                <div>
+                  <label for="rating" class="block font-medium mb-2">Your Rating</label>
+                  <p-rating formControlName="rating" />
+                </div>
+
+                <div>
+                  <label for="comment" class="block font-medium mb-2">Your Review</label>
+                  <textarea
+                    pTextarea
+                    formControlName="comment"
+                    rows="4"
+                    placeholder="What did you like or dislike about this product?"
+                    class="w-full"
+                  ></textarea>
+                </div>
+
+                <p-button
+                  type="submit"
+                  label="Submit Review"
+                  icon="pi pi-send"
+                  [loading]="loading()"
+                  [disabled]="reviewForm.invalid"
+                />
+              </form>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 md:col-7">
+          @for (review of item.reviews || []; track review._id || $index) {
+            <div class="pb-3 mb-3 border-bottom-1 surface-border">
+              <div class="flex justify-content-between align-items-center mb-1">
+                <span class="font-semibold text-900">{{ review.name }}</span>
+                @if (review.createdAt) {
+                  <span class="text-500 text-sm">{{
+                    review.createdAt | date: 'mediumDate'
+                  }}</span>
+                }
+              </div>
+              <p-rating
+                [ngModel]="review.rating"
+                [readonly]="true"
+                styleClass="mb-2"
+              />
+              <p class="m-0 text-700 line-height-3">{{ review.comment }}</p>
+            </div>
+          } @empty {
+            <div class="text-600 py-4">
+              No reviews yet. Be the first to review {{ item.name }}!
+            </div>
+          }
+        </div>
+      </div>
+    </div>
   </div>
 }

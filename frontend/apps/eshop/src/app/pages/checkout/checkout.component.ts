@@ -1,9 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { cartFeature, OrderActions, ordersFeature } from '@frontend/orders';
-import { authFeature } from '@frontend/users';
+import { authFeature, UsersActions, usersFeature } from '@frontend/users';
 
 import { Store } from '@ngrx/store';
 
@@ -23,7 +23,13 @@ export class CheckoutComponent {
   cartItems = this.store.selectSignal(cartFeature.selectItems);
   totalPrice = this.store.selectSignal(cartFeature.selectCartTotalPrice);
   userId = this.store.selectSignal(authFeature.selectUserId);
+  userEntities = this.store.selectSignal(usersFeature.selectEntities);
   loading = this.store.selectSignal(ordersFeature.selectLoading);
+
+  currentUser = computed(() => {
+    const id = this.userId();
+    return id ? (this.userEntities()[id] ?? null) : null;
+  });
 
   form = this.fb.nonNullable.group({
     phone: ['', Validators.required],
@@ -33,6 +39,34 @@ export class CheckoutComponent {
     city: ['', Validators.required],
     country: ['', Validators.required],
   });
+
+  constructor() {
+    // 1. Fetch user profile if not yet loaded in usersFeature
+    effect(() => {
+      const id = this.userId();
+      if (id && !this.userEntities()[id]) {
+        this.store.dispatch(UsersActions.loadUserById({ userId: id }));
+      }
+    });
+
+    // 2. Patch shipping fields once user profile arrives
+    effect(() => {
+      const user = this.currentUser();
+      if (user && this.form.pristine) {
+        this.form.patchValue(
+          {
+            phone: user.phone || '',
+            shippingAddress1: user.street || '',
+            shippingAddress2: user.apartment || '',
+            zip: user.zip || '',
+            city: user.city || '',
+            country: user.country || '',
+          },
+          { emitEvent: false },
+        );
+      }
+    });
+  }
 
   placeOrder(): void {
     if (this.form.invalid) return;

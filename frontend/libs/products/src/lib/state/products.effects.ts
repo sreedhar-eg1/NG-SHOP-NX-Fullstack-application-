@@ -113,4 +113,22 @@ export class ProductsEffects {
       ),
     ),
   );
+
+  addReview$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductsActions.addReview),
+      concatMap(({ productId, review }) =>
+        this.productsService.addProductReview(productId, review).pipe(
+          map((product) => ProductsActions.addReviewSuccess({ product })),
+          catchError((err) =>
+            of(
+              ProductsActions.addReviewFailure({
+                error: err?.message || 'Failed to add review.',
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

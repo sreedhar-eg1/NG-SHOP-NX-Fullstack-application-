@@ -4,6 +4,14 @@ import mongoose from "mongoose";
 
 import { Product } from "../models/product.js";
 import { Category } from "../models/category.js";
+import { User } from "../models/user.js";
+
+interface AuthRequest extends Request {
+  auth?: {
+    userId?: string;
+    isAdmin?: boolean;
+  };
+}
 
 const router = express.Router();
 
@@ -218,6 +226,68 @@ router.get("/get/featured/:count", async (req: Request, res: Response) => {
   const products = await Product.find({ isFeatured: true }).limit(count);
 
   return res.status(200).json(products);
+});
+
+router.post("/:id/reviews", async (req: AuthRequest, res: Response) => {
+  const { id } = req.params;
+  const { rating, comment } = req.body;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
+
+  const numericRating = Number(rating);
+  if (
+    !numericRating ||
+    numericRating < 1 ||
+    numericRating > 5 ||
+    !comment.trim()
+  ) {
+    return res
+      .status(400)
+      .json({ message: "Please provide a rating (1–5) and a comment" });
+  }
+
+  const userId = req.auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+
+  const [product, user] = await Promise.all([
+    Product.findById(id),
+    User.findById(userId).select("name"),
+  ]);
+
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const alreadyReviewed = product.reviews.some(
+    (r) => r.user.toString() === userId,
+  );
+  if (alreadyReviewed) {
+    return res
+      .status(400)
+      .json({ message: "You have already reviewed this product" });
+  }
+
+  product.reviews.push({
+    user: new mongoose.Types.ObjectId(userId),
+    name: user.name,
+    rating: numericRating,
+    comment: comment.trim(),
+  });
+
+  product.numReviews = product.reviews.length;
+  product.rating =
+    product.reviews.reduce((acc, review) => acc + review.rating, 0) /
+    product.reviews.length;
+
+  const updatedProduct = await product.save();
+  return res.status(201).json(updatedProduct);
 });
 
 export default router;

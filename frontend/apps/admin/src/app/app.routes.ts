@@ -11,6 +11,7 @@ import { UsersListComponent } from './pages/users/users-list.component';
 import { UsersFormComponent } from './pages/users/users-form.component';
 import { OrdersListComponent } from './pages/orders/orders-list.component';
 import { OrdersDetailComponent } from './pages/orders/orders-detail.component';
+import { ProductsFormComponent } from './pages/products/products-form.component';
 
 export const appRoutes: Route[] = [
   {
@@ -29,8 +30,8 @@ export const appRoutes: Route[] = [
       { path: 'categories/form', component: CategoriesFormComponent },
       { path: 'categories/form/:id', component: CategoriesFormComponent },
       { path: 'products', component: ProductsListComponent },
-      { path: 'products/form', component: ProductsListComponent },
-      { path: 'products/form/:id', component: ProductsListComponent },
+      { path: 'products/form', component: ProductsFormComponent },
+      { path: 'products/form/:id', component: ProductsFormComponent },
       { path: 'users', component: UsersListComponent },
       { path: 'users/form', component: UsersFormComponent },
       { path: 'users/form/:id', component: UsersFormComponent },

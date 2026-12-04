@@ -1,5 +1,15 @@
 import { Category } from './category.model';
 
+export interface ProductReview {
+  _id?: string;
+  id: string;
+  user: string;
+  name: string;
+  rating: number;
+  comment: string;
+  createdAt?: string;
+}
+
 export interface Product {
   id?: string;
   name: string;
@@ -14,5 +24,6 @@ export interface Product {
   rating?: number;
   numReviews?: number;
   isFeatured?: boolean;
+  reviews?: ProductReview[];
   dateCreated?: string;
 }

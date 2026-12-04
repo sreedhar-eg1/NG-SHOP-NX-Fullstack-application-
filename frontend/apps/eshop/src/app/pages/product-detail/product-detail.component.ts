@@ -1,6 +1,18 @@
-import { CurrencyPipe } from '@angular/common';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 
 import { Store } from '@ngrx/store';
 
@@ -11,28 +23,53 @@ import { TagModule } from 'primeng/tag';
 
 import { ProductsActions, productsFeature } from '@frontend/products';
 import { CartActions } from '@frontend/orders';
+import { RatingModule } from 'primeng/rating';
+import { TextareaModule } from 'primeng/textarea';
+import { MessageModule } from 'primeng/message';
+import { authFeature } from '@frontend/users';
 
 @Component({
   selector: 'eshop-product-detail',
   imports: [
+    ReactiveFormsModule,
     FormsModule,
     CurrencyPipe,
+    DatePipe,
     TagModule,
     InputNumberModule,
     ButtonModule,
+    RatingModule,
+    TextareaModule,
+    MessageModule,
   ],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
 export class ProductDetailComponent implements OnInit {
   private store = inject(Store);
+  private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
 
   id = input.required<string>();
   product = this.store.selectSignal(productsFeature.selectSelectedProduct);
+  isLoggedIn = this.store.selectSignal(authFeature.selectIsAuthenticated);
+  userId = this.store.selectSignal(authFeature.selectUserId);
+  loading = this.store.selectSignal(productsFeature.selectLoading);
+  error = this.store.selectSignal(productsFeature.selectError);
 
   quantity = signal(1);
   activeImage = signal<string | null>(null);
+
+  hasUserReviewed = computed(() => {
+    const uid = this.userId();
+    const reviews = this.product()?.reviews ?? [];
+    return Boolean(uid && reviews.some((r) => r.user === uid));
+  });
+
+  reviewForm = this.fb.nonNullable.group({
+    rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
+    comment: ['', [Validators.required, Validators.minLength(5)]],
+  });
 
   ngOnInit(): void {
     const productId = this.id();
@@ -51,6 +88,22 @@ export class ProductDetailComponent implements OnInit {
       severity: 'success',
       summary: 'Added to Cart',
       detail: `${this.quantity()} x ${item.name} added to cart`,
+    });
+  }
+
+  submitReview(): void {
+    const productId = this.product()?.id;
+    if (this.reviewForm.invalid || !productId) return;
+
+    const { rating, comment } = this.reviewForm.getRawValue();
+    this.store.dispatch(
+      ProductsActions.addReview({ productId, review: { comment, rating } }),
+    );
+    this.reviewForm.reset({ rating: 5, comment: '' });
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Review Submitted',
+      detail: 'Thank you for reviewing this product!',
     });
   }
 }

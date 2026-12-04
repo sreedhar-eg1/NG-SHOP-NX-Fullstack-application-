@@ -1,25 +1,49 @@
-@if (product(); as item) {
 <div
-  class="surface-card border-round shadow-1 p-3 flex flex-column align-items-center text-center h-full"
+  class="surface-card p-3 border-round shadow-1 flex flex-column justify-content-between h-full"
 >
-  <a [routerLink]="['/products', item.id]" class="no-underline text-900">
-    <img
-      [src]="item.image"
-      [alt]="item.name"
-      class="w-full border-round mb-3"
-      style="height: 180px; object-fit: cover"
-    />
-    <h4 class="m-0 mb-2 font-semibold">{{ item.name }}</h4>
-  </a>
-  <div class="text-primary font-bold text-xl mb-3">
-    {{ item.price | currency }}
+  <div>
+    <div class="relative mb-3">
+      <a [routerLink]="['/products', product().id]">
+        <img
+          [src]="product().image"
+          [alt]="product().name"
+          class="w-full border-round"
+          style="height: 180px; object-fit: cover"
+        />
+      </a>
+
+      @if (stockStatus(); as status) {
+      <p-tag
+        [value]="status.label"
+        [severity]="status.severity"
+        styleClass="absolute top-0 right-0 m-2"
+      />
+      }
+    </div>
+
+    <a
+      [routerLink]="['/products', product().id]"
+      class="no-underline text-900 font-semibold block mb-1 hover:text-primary"
+    >
+      {{ product().name }}
+    </a>
+
+    <div class="flex align-items-center gap-2 mb-2">
+      <p-rating [ngModel]="product().rating || 0" [readonly]="true" />
+      <span class="text-600 text-sm">({{ product().numReviews || 0 }})</span>
+    </div>
+
+    <div class="text-primary font-bold text-lg mb-3">
+      {{ product().price | currency }}
+    </div>
   </div>
+
   <p-button
-    [label]="item.countInStock > 0 ? 'Add to Cart' : 'Out of Stock'"
+    [label]="product().countInStock === 0 ? 'Out of Stock' : 'Add to Cart'"
     icon="pi pi-shopping-cart"
-    styleClass="w-full mt-auto"
-    [disabled]="item.countInStock === 0"
-    (onClick)="addToCart.emit(item)"
+    styleClass="w-full"
+    size="small"
+    [disabled]="product().countInStock === 0"
+    (onClick)="addToCart.emit(product())"
   />
 </div>
-}
