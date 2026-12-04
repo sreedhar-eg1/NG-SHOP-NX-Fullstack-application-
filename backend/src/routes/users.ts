@@ -3,6 +3,13 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
+interface AuthRequest extends Request {
+  auth?: {
+    userId?: string;
+    isAdmin?: boolean;
+  };
+}
+
 import { User } from "../models/user.js";
 
 const router = express.Router();
@@ -80,26 +87,45 @@ router.post("/login", async (req: Request, res: Response) => {
 });
 
 // PUT update user (Admin or Profile)
-router.put("/:id", async (req: Request, res: Response) => {
+router.put("/:id", async (req: AuthRequest, res: Response) => {
+  const { id } = req.params;
+
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ message: "Invalid User ID" });
   }
 
-  const userExist = await User.findById(req.params.id);
-  if (!userExist) {
+  // 1. Ownership check: non-admins can only update their own profile
+  const isAdmin = Boolean(req.auth?.isAdmin);
+  const isSelf = req.auth?.userId === id;
+
+  if (!isAdmin && !isSelf) {
+    return res
+      .status(403)
+      .json({ message: "You can only update your own profile" });
+  }
+
+  const existingUser = await User.findById(req.params.id);
+  if (!existingUser) {
     return res.status(400).json({ message: "User not found" });
   }
 
-  const newPassword = req.body.password
+  // 2. Hash new password only if provided; otherwise preserve existing hash
+  const passwordHash = req.body.password
     ? bcrypt.hashSync(req.body.password, 10)
-    : userExist.passwordHash;
+    : existingUser.passwordHash;
 
-  const user = await User.findByIdAndUpdate(
+  // 3. Only existing admins may modify the isAdmin flag
+  const updatedIsAdmin =
+    isAdmin && req.body.isAdmin !== undefined
+      ? Boolean(req.body.isAdmin)
+      : existingUser.isAdmin;
+
+  const updatedUser = await User.findByIdAndUpdate(
     req.params.id,
     {
       name: req.body.name,
       email: req.body.email,
-      passwordHash: newPassword,
+      passwordHash,
       phone: req.body.phone,
       isAdmin: req.body.isAdmin,
       street: req.body.street,
@@ -111,7 +137,11 @@ router.put("/:id", async (req: Request, res: Response) => {
     { new: true },
   ).select("-passwordHash");
 
-  return res.status(200).json(user);
+  if (!updatedUser) {
+    return res.status(400).json({ message: "The user could not be updated" });
+  }
+
+  return res.status(200).json(updatedUser);
 });
 
 // DELETE user
