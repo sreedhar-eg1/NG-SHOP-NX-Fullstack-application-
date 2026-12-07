@@ -209,7 +209,7 @@ router.get("/get/userorders/:userid", async (req: Request, res: Response) => {
 
 router.post("/create-checkout-session", async (req: Request, res: Response) => {
   try {
-    const orderItems: OrderItemInput[] = req.body.OrderItems;
+    const orderItems: OrderItemInput[] = req.body.orderItems;
 
     if (!Array.isArray(orderItems) || orderItems.length === 0) {
       return res.status(400).json({ message: "Cart is empty" });

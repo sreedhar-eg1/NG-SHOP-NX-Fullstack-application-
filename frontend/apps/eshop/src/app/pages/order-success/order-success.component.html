@@ -2,9 +2,18 @@
   class="surface-card p-6 border-round shadow-1 text-center my-6 max-w-30rem mx-auto"
 >
   <i class="pi pi-check-circle text-green-500 text-6xl mb-3"></i>
-  <h2 class="mt-0">Thank You for Your Order!</h2>
+  <h2 class="mt-0">Payment Successful!</h2>
   <p class="text-600 line-height-3 mb-4">
-    We have received your order and will begin processing it shortly.
+    Thank you for your purchase. Your order has been confirmed and is being
+    prepared for shipment.
   </p>
-  <p-button label="Back to Home" icon="pi pi-home" routerLink="/" />
+  <div class="flex justify-content-center gap-3">
+    <p-button label="View My Orders" icon="pi pi-box" routerLink="/my-orders" />
+    <p-button
+      label="Continue Shopping"
+      icon="pi pi-home"
+      severity="secondary"
+      routerLink="/"
+    />
+  </div>
 </div>

@@ -6,6 +6,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   catchError,
   concatMap,
+  exhaustMap,
   forkJoin,
   map,
   mergeMap,
@@ -19,6 +20,8 @@ import { OrdersService } from '../services/orders.service';
 import { OrderActions } from './orders.actions';
 import { CartActions } from './cart.actions';
 import { ProductsActions } from '@frontend/products';
+
+export const PENDING_ORDER_KEY = 'ngshop_pending_order';
 
 @Injectable()
 export class OrdersEffects {
@@ -98,11 +101,38 @@ export class OrdersEffects {
     ),
   );
 
+  startStripeCheckout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrderActions.startStripeCheckout),
+      exhaustMap(({ order }) => {
+        const items = (order.orderItems ?? []).map((item) => ({
+          product:
+            typeof item.product === 'string' ? item.product : item.product.id!,
+          quantity: item.quantity,
+        }));
+
+        return this.ordersService.createCheckoutSession(items).pipe(
+          tap(({ url }) => {
+            sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(order));
+            window.location.href = url;
+          }),
+          map(() => ({ type: '[Orders] Redirecting to Stripe' })),
+          catchError((err) =>
+            of(
+              OrderActions.startStripeCheckoutFailure({
+                error: err?.message || 'Unable to start Stripe Checkout',
+              }),
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+
   // Automatically clear cart & navigate to Thank You page after successful checkout
   createOrderSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrderActions.createOrderSuccess),
-      tap(() => this.router.navigate(['/success'])),
       mergeMap(({ order }) => {
         const purchasedItems = (order.orderItems ?? []).map((item) => ({
           productId:
