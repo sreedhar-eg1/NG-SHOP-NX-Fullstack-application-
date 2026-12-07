@@ -45,4 +45,13 @@ export class OrdersService {
   getUserOrders(userId: string): Observable<Order[]> {
     return this.http.get<Order[]>(`${this.apiUrl}/get/userorders/${userId}`);
   }
+
+  createCheckoutSession(
+    orderItems: Array<{ product: string; quantity: number }>,
+  ): Observable<{ id: string; url: string }> {
+    return this.http.post<{ id: string; url: string }>(
+      `${this.apiUrl}/create-checkout-session`,
+      { orderItems },
+    );
+  }
 }

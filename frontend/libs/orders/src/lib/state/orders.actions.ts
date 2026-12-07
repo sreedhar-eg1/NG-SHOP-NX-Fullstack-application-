@@ -35,5 +35,8 @@ export const OrderActions = createActionGroup({
       orderCount: number;
     }>(),
     'Load Dashboard Stats Failure': props<{ error: string }>(),
+
+    'Start Stripe Checkout': props<{ order: Order }>(),
+    'Start Stripe Checkout Failure': props<{ error: string }>(),
   },
 });
