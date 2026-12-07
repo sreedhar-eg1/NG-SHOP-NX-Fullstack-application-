@@ -9,6 +9,14 @@
         </span>
       }
 
+      @if (canceled() === 'true') {
+        <p-message
+          severity="warn"
+          text="Payment was canceled. Your cart items are still saved—try again whenever you're ready."
+          styleClass="w-full mb-3"
+        />
+      }
+
       <form [formGroup]="form" (ngSubmit)="placeOrder()" class="grid formgrid">
         <div class="field col-12 md:col-6">
           <label for="phone" class="block font-medium mb-2">Phone Number</label>
@@ -61,8 +69,8 @@
         <div class="col-12 mt-2">
           <p-button
             type="submit"
-            label="Place Order"
-            icon="pi pi-check-circle"
+            label="Pay with Stripe"
+            icon="pi pi-credit-card"
             [loading]="loading()"
             [disabled]="form.invalid || cartItems().length === 0"
           />

@@ -1,24 +1,27 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { Store } from '@ngrx/store';
 
 import { cartFeature, OrderActions, ordersFeature } from '@frontend/orders';
 import { authFeature, UsersActions, usersFeature } from '@frontend/users';
 
-import { Store } from '@ngrx/store';
-
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
 
 @Component({
   selector: 'eshop-checkout',
-  imports: [ReactiveFormsModule, CurrencyPipe, ButtonModule, InputTextModule],
+  imports: [ReactiveFormsModule, CurrencyPipe, ButtonModule, InputTextModule, MessageModule],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.css',
 })
 export class CheckoutComponent {
   private store = inject(Store);
   private fb = inject(FormBuilder);
+
+  canceled = input<string>()
 
   cartItems = this.store.selectSignal(cartFeature.selectItems);
   totalPrice = this.store.selectSignal(cartFeature.selectCartTotalPrice);
@@ -73,7 +76,7 @@ export class CheckoutComponent {
     const raw = this.form.getRawValue();
 
     this.store.dispatch(
-      OrderActions.createOrder({
+      OrderActions.startStripeCheckout({
         order: {
           ...raw,
           status: 'Pending',
