@@ -1,11 +1,14 @@
 import express, { Request, Response } from "express";
 import mongoose from "mongoose";
+import Stripe from "stripe";
 
 import { Order } from "../models/order.js";
 import { OrderItem } from "../models/order-item.js";
 import { Product } from "../models/product.js";
 
 const router = express.Router();
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 interface OrderItemInput {
   quantity: number;
@@ -202,6 +205,63 @@ router.get("/get/userorders/:userid", async (req: Request, res: Response) => {
     .sort({ dateOrdered: -1 });
 
   return res.status(200).json(userOrderList);
+});
+
+router.post("/create-checkout-session", async (req: Request, res: Response) => {
+  try {
+    const orderItems: OrderItemInput[] = req.body.OrderItems;
+
+    if (!Array.isArray(orderItems) || orderItems.length === 0) {
+      return res.status(400).json({ message: "Cart is empty" });
+    }
+
+    // Build Stripe line items securely from MongoDB product prices
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+
+    for (const item of orderItems) {
+      const product = await Product.findById(item.product);
+      if (!product) {
+        return res
+          .status(404)
+          .json({ message: `Product not found: ${item.product}` });
+      }
+      if (product.countInStock < item.quantity) {
+        return res.status(404).json({
+          message: `Insufficient stock for "${product.name}" (only ${product.countInStock} left)`,
+        });
+      }
+
+      lineItems.push({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: product.name,
+            ...(product.image.startsWith("http")
+              ? { images: [product.image] }
+              : {}),
+          },
+          unit_amount: Math.round(product.price * 100), // Stripe expects integer cents
+        },
+        quantity: item.quantity,
+      });
+
+      const clientUrl =
+        process.env.FRONTEND_ESHOP_URL || "http://localhost:4200";
+
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        line_items: lineItems,
+        success_url: `${clientUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${clientUrl}/checkout?canceled=true`,
+      });
+
+      return res.status(200).json({ id: session.id, url: session.url });
+    }
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Stripe session creation failed";
+    return res.status(500).json({ message });
+  }
 });
 
 export default router;

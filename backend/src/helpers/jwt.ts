@@ -52,5 +52,14 @@ async function isRevokedCallback(
     return false;
   }
 
+  const isCustomerOrderRoute =
+    (req.originalUrl === "/api/v1/orders" ||
+      req.originalUrl === "/api/v1/orders/create-checkout-session") &&
+    req.method === "POST";
+
+  if (isCustomerOrderRoute && payload?.userId) {
+    return false;
+  }
+
   return true;
 }

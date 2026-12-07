@@ -7,7 +7,7 @@ import { User } from '../models/user.model';
 @Injectable({ providedIn: 'root' })
 export class UsersService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment}/users`;
+  private apiUrl = `${environment.apiUrl}/users`;
 
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(`${this.apiUrl}`);
