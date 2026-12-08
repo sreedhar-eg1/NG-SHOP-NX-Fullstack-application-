@@ -86,6 +86,15 @@
           [disabled]="item.countInStock === 0"
           (onClick)="addToCart()"
         />
+
+        <p-button
+          [icon]="isWishlisted() ? 'pi pi-heart-fill' : 'pi pi-heart'"
+          [label]="isWishlisted() ? 'Saved' : 'Save'"
+          [severity]="isWishlisted() ? 'danger' : 'secondary'"
+          [outlined]="!isWishlisted()"
+          size="large"
+          (onClick)="toggleWishlist()"
+        />
       </div>
     </div>
 
@@ -136,12 +145,16 @@
                 class="flex flex-column gap-3"
               >
                 <div>
-                  <label for="rating" class="block font-medium mb-2">Your Rating</label>
+                  <label for="rating" class="block font-medium mb-2"
+                    >Your Rating</label
+                  >
                   <p-rating formControlName="rating" />
                 </div>
 
                 <div>
-                  <label for="comment" class="block font-medium mb-2">Your Review</label>
+                  <label for="comment" class="block font-medium mb-2"
+                    >Your Review</label
+                  >
                   <textarea
                     pTextarea
                     formControlName="comment"
