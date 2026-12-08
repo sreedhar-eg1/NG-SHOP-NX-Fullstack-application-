@@ -202,5 +202,27 @@
         </div>
       </div>
     </div>
+
+    @if (relatedProducts().length > 0) {
+      <div class="mt-5 pt-4 border-top-1 surface-border">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <h3 class="m-0 text-xl">Related Products</h3>
+          <span class="text-sm text-600">More from this category</span>
+        </div>
+
+        <div class="grid">
+          @for (related of relatedProducts(); track related.id) {
+            <div class="col-12 sm:col-6 lg:col-3">
+              <ngshop-product-item
+                [product]="related"
+                [isWishlisted]="isProductWishlisted(related.id)"
+                (addToCart)="onAddRelatedToCart($event)"
+                (toggleWishlist)="onToggleRelatedWishlist($event)"
+              />
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 }
