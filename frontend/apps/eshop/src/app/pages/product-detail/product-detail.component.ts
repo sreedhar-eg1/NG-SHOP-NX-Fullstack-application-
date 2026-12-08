@@ -5,7 +5,6 @@ import {
   inject,
   input,
   OnInit,
-  output,
   signal,
 } from '@angular/core';
 import {

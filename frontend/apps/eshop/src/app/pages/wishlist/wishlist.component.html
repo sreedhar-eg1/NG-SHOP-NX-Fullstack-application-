@@ -1,0 +1,84 @@
+<div class="surface-card p-4 border-round shadow-1 my-4">
+  <div class="flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0">My Wishlist ({{ wishlistProducts().length }})</h2>
+    @if (wishlistProducts().length > 0) {
+      <p-button
+        label="Clear Wishlist"
+        icon="pi pi-trash"
+        severity="secondary"
+        [text]="true"
+        size="small"
+        (onClick)="clearWishlist()"
+      />
+    }
+  </div>
+
+  @for (item of wishlistProducts(); track item.id) {
+    <div
+      class="flex flex-wrap align-items-center justify-content-between gap-3 py-3 border-bottom-1 surface-border"
+    >
+      <div class="flex align-items-center gap-3">
+        <a [routerLink]="['/products', item.id]">
+          <img
+            [src]="item.image"
+            [alt]="item.name"
+            class="w-5rem h-5rem border-round"
+            style="object-fit: cover"
+          />
+        </a>
+        <div>
+          <a
+            [routerLink]="['/products', item.id]"
+            class="no-underline text-900 font-semibold text-lg hover:text-primary block mb-1"
+          >
+            {{ item.name }}
+          </a>
+          <div class="text-primary font-bold mb-1">
+            {{ item.price | currency }}
+          </div>
+          @if (item.countInStock === 0) {
+            <p-tag value="Out of Stock" severity="danger" />
+          } @else if (item.countInStock <= 5) {
+            <p-tag
+              [value]="'Only ' + item.countInStock + ' left'"
+              severity="warn"
+            />
+          } @else {
+            <p-tag value="In Stock" severity="success" />
+          }
+        </div>
+      </div>
+
+      <div class="flex align-items-center gap-2">
+        <p-button
+          label="Move to Cart"
+          icon="pi pi-shopping-cart"
+          size="small"
+          [disabled]="item.countInStock === 0"
+          (onClick)="moveToCart(item)"
+        />
+        <p-button
+          icon="pi pi-times"
+          severity="danger"
+          [rounded]="true"
+          [text]="true"
+          ariaLabel="Remove from wishlist"
+          (onClick)="removeItem(item)"
+        />
+      </div>
+    </div>
+  } @empty {
+    <div class="text-center py-6">
+      <i class="pi pi-heart text-5xl text-400 mb-3"></i>
+      <h3 class="mt-0 mb-2">Your wishlist is empty</h3>
+      <p class="text-600 mb-4">
+        Save items you love while browsing so you can easily find them later.
+      </p>
+      <p-button
+        label="Browse Products"
+        icon="pi pi-arrow-right"
+        routerLink="/products"
+      />
+    </div>
+  }
+</div>
