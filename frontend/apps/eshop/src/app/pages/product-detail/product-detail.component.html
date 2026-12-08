@@ -79,22 +79,23 @@
           />
         </div>
 
-        <p-button
-          label="Add to Cart"
-          icon="pi pi-shopping-cart"
-          size="large"
-          [disabled]="item.countInStock === 0"
-          (onClick)="addToCart()"
-        />
-
-        <p-button
-          [icon]="isWishlisted() ? 'pi pi-heart-fill' : 'pi pi-heart'"
-          [label]="isWishlisted() ? 'Saved' : 'Save'"
-          [severity]="isWishlisted() ? 'danger' : 'secondary'"
-          [outlined]="!isWishlisted()"
-          size="large"
-          (onClick)="toggleWishlist()"
-        />
+        <div class="flex gap-2">
+          <p-button
+            label="Add to Cart"
+            icon="pi pi-shopping-cart"
+            size="large"
+            [disabled]="item.countInStock === 0"
+            (onClick)="addToCart()"
+          />
+          <p-button
+            [icon]="isWishlisted() ? 'pi pi-heart-fill' : 'pi pi-heart'"
+            [label]="isWishlisted() ? 'Saved' : 'Save'"
+            [severity]="isWishlisted() ? 'danger' : 'secondary'"
+            [outlined]="!isWishlisted()"
+            size="large"
+            (onClick)="toggleWishlist()"
+          />
+        </div>
       </div>
     </div>
 
