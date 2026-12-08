@@ -1,0 +1,107 @@
+<div class="flex flex-column gap-3">
+  <!-- Main Zoomable Image Stage -->
+  <div
+    class="relative overflow-hidden border-round surface-100 border-1 surface-border cursor-zoom-in flex align-items-center justify-content-center"
+    style="height: 24rem"
+    tabindex="0"
+    role="button"
+    (mousemove)="onMouseMove($event)"
+    (mouseenter)="isZoomed.set(true)"
+    (mouseleave)="resetZoom()"
+    (click)="lightboxVisible.set(true)"
+  >
+    <img
+      [src]="activeImage()"
+      [alt]="altText()"
+      class="w-full h-full transition-transform transition-duration-150"
+      style="object-fit: contain"
+      [style.transform]="isZoomed() ? 'scale(2)' : 'scale(1)'"
+      [style.transform-origin]="zoomOrigin()"
+    />
+
+    <!-- Expand Lightbox Hint Badge -->
+    <span
+      class="absolute bottom-0 right-0 m-2 px-2 py-1 border-round text-xs font-medium surface-card text-700 shadow-1 pointer-events-none flex align-items-center gap-1"
+    >
+      <i class="pi pi-search-plus text-xs"></i>
+      Hover to zoom · Click to expand
+    </span>
+  </div>
+
+  <!-- Thumbnail Strip (shown whenever 2+ images exist) -->
+  @if (allImages().length > 1) {
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      @for (imgUrl of allImages(); track imgUrl + $index) {
+        <button
+          type="button"
+          (click)="selectImage($index)"
+          class="p-1 border-round cursor-pointer surface-card transition-colors transition-duration-150 flex-shrink-0"
+          [class.border-2]="selectedIndex() === $index"
+          [class.border-primary]="selectedIndex() === $index"
+          [class.border-1]="selectedIndex() !== $index"
+          [class.surface-border]="selectedIndex() !== $index"
+          style="width: 4.5rem; height: 4.5rem"
+          [attr.aria-label]="'View image ' + ($index + 1)"
+        >
+          <img
+            [src]="imgUrl"
+            [alt]="altText() + ' thumbnail ' + ($index + 1)"
+            class="w-full h-full border-round"
+            style="object-fit: cover"
+          />
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<!-- Full-Screen Lightbox Dialog -->
+<p-dialog
+  [(visible)]="lightboxVisible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [header]="altText()"
+  [style]="{ width: '90vw', maxWidth: '56rem' }"
+>
+  <div class="flex flex-column align-items-center gap-3">
+    <div
+      class="relative w-full flex align-items-center justify-content-center"
+      style="height: 60vh"
+    >
+      @if (allImages().length > 1) {
+        <p-button
+          icon="pi pi-chevron-left"
+          [rounded]="true"
+          severity="secondary"
+          styleClass="absolute left-0 z-1"
+          ariaLabel="Previous image"
+          (onClick)="prevImage()"
+        />
+      }
+
+      <img
+        [src]="activeImage()"
+        [alt]="altText()"
+        class="max-w-full max-h-full border-round"
+        style="object-fit: contain"
+      />
+
+      @if (allImages().length > 1) {
+        <p-button
+          icon="pi pi-chevron-right"
+          [rounded]="true"
+          severity="secondary"
+          styleClass="absolute right-0 z-1"
+          ariaLabel="Next image"
+          (onClick)="nextImage()"
+        />
+      }
+    </div>
+
+    @if (allImages().length > 1) {
+      <span class="text-sm text-600">
+        Image {{ selectedIndex() + 1 }} of {{ allImages().length }}
+      </span>
+    }
+  </div>
+</p-dialog>
