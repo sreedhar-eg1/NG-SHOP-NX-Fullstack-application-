@@ -40,6 +40,13 @@ export const wishlistFeature = createFeature({
       };
     }),
 
+    on(WishlistActions.addWishlistItem, (state, { productId }) => ({
+      ...state,
+      productIds: state.productIds.includes(productId)
+        ? state.productIds
+        : [...state.productIds, productId],
+    })),
+
     on(WishlistActions.removeWishlistItem, (state, { productId }) => ({
       ...state,
       productIds: state.productIds.filter((id) => id !== productId),

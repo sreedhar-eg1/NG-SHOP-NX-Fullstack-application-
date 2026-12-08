@@ -17,6 +17,7 @@ export class WishlistEffects {
     () =>
       this.actions$.pipe(
         ofType(
+          WishlistActions.addWishlistItem,
           WishlistActions.toggleWishlistItem,
           WishlistActions.removeWishlistItem,
           WishlistActions.clearWislist,
