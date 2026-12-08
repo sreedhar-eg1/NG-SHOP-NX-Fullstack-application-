@@ -29,6 +29,8 @@ import {
   CategoriesEffects,
   ProductsEffects,
   productsFeature,
+  wishlistFeature,
+  WishlistEffects,
 } from '@frontend/products';
 import {
   cartFeature,
@@ -67,12 +69,14 @@ export const appConfig: ApplicationConfig = {
     provideState(productsFeature),
     provideState(cartFeature),
     provideState(ordersFeature),
+    provideState(wishlistFeature),
     provideEffects([
       AuthEffects,
       UsersEffects,
       CategoriesEffects,
       ProductsEffects,
       OrdersEffects,
+      WishlistEffects
     ]),
     provideRouterStore(),
     provideStoreDevtools({
