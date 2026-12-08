@@ -24,7 +24,9 @@ import { Product } from '../../models/product.model';
 })
 export class ProductItem {
   product = input.required<Product>();
+  isWishlisted = input<boolean>(false);
   addToCart = output<Product>();
+  toggleWishlist = output<Product>();
 
   stockStatus = computed(() => {
     const stock = this.product().countInStock;
