@@ -14,7 +14,7 @@
       [src]="activeImage()"
       [alt]="altText()"
       class="w-full h-full transition-transform transition-duration-150"
-      style="object-fit: contain"
+      style="object-fit: cover; object-position: center"
       [style.transform]="isZoomed() ? 'scale(2)' : 'scale(1)'"
       [style.transform-origin]="zoomOrigin()"
     />

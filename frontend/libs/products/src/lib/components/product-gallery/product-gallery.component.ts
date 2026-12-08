@@ -11,7 +11,7 @@ import { ButtonModule } from 'primeng/button';
 })
 export class ProductGalleryComponent {
   primaryImage = input<string>('');
-  galleryImage = input<string[]>([]);
+  galleryImages = input<string[]>([]);
   altText = input<string>('Product Image');
 
   selectedIndex = signal(0);
@@ -21,7 +21,7 @@ export class ProductGalleryComponent {
 
   allImages = computed(() => {
     const primary = this.primaryImage().trim();
-    const extras = (this.galleryImage() ?? []).filter(Boolean);
+    const extras = (this.galleryImages() ?? []).filter(Boolean);
     const combined = primary ? [primary, ...extras] : extras;
 
     return Array.from(new Set(combined));

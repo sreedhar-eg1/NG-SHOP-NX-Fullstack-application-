@@ -3,11 +3,10 @@
     <div class="grid">
       <!-- Main & Thumbnail Gallery -->
       <div class="col-12 md:col-5">
-        <img
-          [src]="activeImage() || item.image"
-          [alt]="item.name"
-          class="w-full border-round shadow-1 mb-3"
-          style="max-height: 400px; object-fit: cover"
+        <ngshop-product-gallery
+          [primaryImage]="item.image ?? ''"
+          [galleryImages]="item.images ?? []"
+          [altText]="item.name"
         />
         @if (item.images?.length) {
           <div class="flex gap-2 flex-wrap">

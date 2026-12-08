@@ -21,12 +21,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 
-import {
-  ProductsActions,
-  productsFeature,
-  WishlistActions,
-  wishlistFeature,
-} from '@frontend/products';
+import { ProductsActions, productsFeature, WishlistActions, wishlistFeature, ProductGalleryComponent } from '@frontend/products';
 import { CartActions } from '@frontend/orders';
 import { RatingModule } from 'primeng/rating';
 import { TextareaModule } from 'primeng/textarea';
@@ -46,7 +41,8 @@ import { authFeature } from '@frontend/users';
     RatingModule,
     TextareaModule,
     MessageModule,
-  ],
+    ProductGalleryComponent
+],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
