@@ -24,6 +24,8 @@ import {
   ProductItem,
   ProductsActions,
   productsFeature,
+  WishlistActions,
+  wishlistFeature,
 } from '@frontend/products';
 import { CartActions } from '@frontend/orders';
 
@@ -51,6 +53,7 @@ export class ProductsListComponent implements OnInit {
   categories = this.store.selectSignal(categoriesFeature.selectAll);
   products = this.store.selectSignal(productsFeature.selectAll);
   loading = this.store.selectSignal(productsFeature.selectLoading);
+  wishlistIds = this.store.selectSignal(wishlistFeature.selectProductIds);
 
   selectedCategories = signal<string[]>([]);
   searchQuery = signal('');
@@ -145,6 +148,23 @@ export class ProductsListComponent implements OnInit {
     this.selectedCategories.set(categoryIds);
     this.first.set(0);
     this.store.dispatch(ProductsActions.loadProducts({ categoryIds }));
+  }
+
+  isProductWishlisted(productId?: string): boolean {
+    return Boolean(productId && this.wishlistIds().includes(productId));
+  }
+
+  onToggleWishlist(product: Product): void {
+    if (!product.id) return;
+    const alreadySaved = this.isProductWishlisted(product.id);
+    this.store.dispatch(
+      WishlistActions.toggleWishlistItem({ productId: product.id }),
+    );
+    this.messageService.add({
+      severity: alreadySaved ? 'info' : 'success',
+      summary: alreadySaved ? 'Removed from Wishlist' : 'Saved to Wishlist',
+      detail: product.name,
+    });
   }
 
   onAddToCart(product: Product): void {

@@ -67,6 +67,8 @@
           <div class="col-12 sm:col-6 lg:col-4">
             <ngshop-product-item
               [product]="product"
+              [isWishlisted]="isProductWishlisted(product.id)"
+              (toggleWishlist)="onToggleWishlist($event)"
               (addToCart)="onAddToCart($event)"
             />
           </div>
