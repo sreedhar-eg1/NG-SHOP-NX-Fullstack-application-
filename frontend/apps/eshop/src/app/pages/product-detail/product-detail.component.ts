@@ -21,7 +21,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 
-import { ProductsActions, productsFeature } from '@frontend/products';
+import { ProductsActions, productsFeature, WishlistActions, wishlistFeature, ProductGalleryComponent } from '@frontend/products';
 import { CartActions } from '@frontend/orders';
 import { RatingModule } from 'primeng/rating';
 import { TextareaModule } from 'primeng/textarea';
@@ -41,7 +41,8 @@ import { authFeature } from '@frontend/users';
     RatingModule,
     TextareaModule,
     MessageModule,
-  ],
+    ProductGalleryComponent
+],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
@@ -51,11 +52,13 @@ export class ProductDetailComponent implements OnInit {
   private messageService = inject(MessageService);
 
   id = input.required<string>();
+
   product = this.store.selectSignal(productsFeature.selectSelectedProduct);
   isLoggedIn = this.store.selectSignal(authFeature.selectIsAuthenticated);
   userId = this.store.selectSignal(authFeature.selectUserId);
   loading = this.store.selectSignal(productsFeature.selectLoading);
   error = this.store.selectSignal(productsFeature.selectError);
+  wishlistIds = this.store.selectSignal(wishlistFeature.selectProductIds);
 
   quantity = signal(1);
   activeImage = signal<string | null>(null);
@@ -66,6 +69,11 @@ export class ProductDetailComponent implements OnInit {
     return Boolean(uid && reviews.some((r) => r.user === uid));
   });
 
+  isWishlisted = computed(() => {
+    const productId = this.product()?.id;
+    return Boolean(productId && this.wishlistIds().includes(productId));
+  });
+
   reviewForm = this.fb.nonNullable.group({
     rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
     comment: ['', [Validators.required, Validators.minLength(5)]],
@@ -74,6 +82,22 @@ export class ProductDetailComponent implements OnInit {
   ngOnInit(): void {
     const productId = this.id();
     this.store.dispatch(ProductsActions.loadProductByID({ productId }));
+  }
+
+  toggleWishlist() {
+    const item = this.product();
+    if (!item?.id) return;
+
+    const alreadySaved = this.isWishlisted();
+    this.store.dispatch(
+      WishlistActions.toggleWishlistItem({ productId: item.id }),
+    );
+
+    this.messageService.add({
+      severity: alreadySaved ? 'info' : 'success',
+      summary: alreadySaved ? 'Removed from Wishlist' : 'Saved to Wishlist',
+      detail: item.name,
+    });
   }
 
   addToCart(): void {

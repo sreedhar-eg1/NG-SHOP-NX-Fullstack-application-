@@ -1,14 +1,16 @@
 import { Route } from '@angular/router';
+
 import { HomeComponent } from './pages/home/home.component';
 import { ProductsListComponent } from './pages/products-list/products-list.component';
 import { ProductDetailComponent } from './pages/product-detail/product-detail.component';
 import { CartComponent } from './pages/cart/cart.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
-
-import { authGuard, LoginComponent, RegisterComponent } from '@frontend/users';
 import { OrderSuccessComponent } from './pages/order-success/order-success.component';
 import { MyOrdersComponent } from './pages/my-orders/my-orders.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { WishlistComponent } from './pages/wishlist/wishlist.component';
+
+import { authGuard, LoginComponent, RegisterComponent } from '@frontend/users';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
@@ -22,5 +24,6 @@ export const appRoutes: Route[] = [
   { path: 'login', component: LoginComponent, data: { redirectUrl: '/' } },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', component: ProfileComponent },
+  { path: 'wishlist', component: WishlistComponent },
   { path: '**', redirectTo: '' },
 ];

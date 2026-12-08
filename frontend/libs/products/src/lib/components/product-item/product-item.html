@@ -12,6 +12,16 @@
         />
       </a>
 
+      <p-button
+        [icon]="isWishlisted() ? 'pi pi-heart-fill' : 'pi pi-heart'"
+        [severity]="isWishlisted() ? 'danger' : 'secondary'"
+        [rounded]="true"
+        [text]="true"
+        styleClass="absolute top-0 left-0 m-2 surface-card shadow-1"
+        ariaLabel="Save to wishlist"
+        (onClick)="toggleWishlist.emit(product())"
+      />
+
       @if (stockStatus(); as status) {
       <p-tag
         [value]="status.label"

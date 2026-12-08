@@ -1,99 +1,125 @@
-<div class="my-4">
-  <div class="mb-3">
-    <p-button
-      label="Continue Shopping"
-      icon="pi pi-arrow-left"
-      severity="secondary"
-      routerLink="/products"
-    />
-  </div>
+<div class="grid my-4">
+  <!-- Left Column: Cart Line Items -->
+  <div class="col-12 md:col-8">
+    <div class="surface-card p-4 border-round shadow-1">
+      <div class="flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Shopping Cart ({{ cartCount() }} items)</h2>
+        <p-button
+          label="Continue Shopping"
+          icon="pi pi-arrow-left"
+          [text]="true"
+          routerLink="/products"
+        />
+      </div>
 
-  @if (cartItems().length === 0) {
-    <div class="surface-card p-6 border-round shadow-1 text-center">
-      <i class="pi pi-shopping-cart text-6xl text-400 mb-3"></i>
-      <h3>Your cart is empty</h3>
-      <p class="text-600 mb-4">
-        Browse our catalog and add items to get started.
-      </p>
-      <p-button label="Explore Products" routerLink="/products" />
-    </div>
-  } @else {
-    <div class="grid">
-      <!-- Cart Items -->
-      <div class="col-12 md:col-8">
-        <div class="surface-card p-4 border-round shadow-1">
-          <h2 class="mt-0">My Cart ({{ cartCount() }} items)</h2>
-          @for (item of cartItems(); track item.productId) {
-            <div
-              class="grid align-items-center py-3 border-bottom-1 surface-border"
-            >
-              <div class="col-3 md:col-2">
-                <img
-                  [src]="item.product?.image"
-                  [alt]="item.product?.name"
-                  class="w-full border-round"
-                  style="height: 70px; object-fit: cover"
-                />
-              </div>
-              <div class="col-9 md:col-4">
-                <div class="font-semibold">{{ item.product?.name }}</div>
-                <div class="text-primary font-bold">
-                  {{ item.product?.price | currency }}
-                </div>
-              </div>
-              <div class="col-6 md:col-3">
-                <p-inputnumber
-                  [ngModel]="item.quantity"
-                  (ngModelChange)="updateQty(item.productId, $event)"
-                  [showButtons]="true"
-                  buttonLayout="horizontal"
-                  [min]="1"
-                  [max]="item.product?.countInStock || 99"
-                  inputStyleClass="w-3rem text-center"
-                />
-              </div>
-              <div class="col-4 md:col-2 font-bold">
-                {{ (item.product?.price || 0) * item.quantity | currency }}
-              </div>
-              <div class="col-2 md:col-1 text-right">
-                <p-button
-                  icon="pi pi-trash"
-                  severity="danger"
-                  [text]="true"
-                  (onClick)="removeItem(item.productId)"
-                />
+      @for (item of cartItems(); track item.productId) {
+        <div
+          class="flex flex-wrap align-items-center justify-content-between gap-3 py-3 border-bottom-1 surface-border"
+        >
+          <div class="flex align-items-center gap-3">
+            <a [routerLink]="['/products', item.productId]">
+              <img
+                [src]="item.product?.image"
+                [alt]="item.product?.name"
+                class="w-5rem h-5rem border-round"
+                style="object-fit: cover"
+              />
+            </a>
+            <div>
+              <a
+                [routerLink]="['/products', item.productId]"
+                class="no-underline text-900 font-semibold text-lg hover:text-primary block mb-1"
+              >
+                {{ item.product?.name }}
+              </a>
+              <div class="text-primary font-bold">
+                {{ item.product?.price | currency }}
               </div>
             </div>
-          }
-        </div>
-      </div>
+          </div>
 
-      <!-- Order Summary -->
-      <div class="col-12 md:col-4">
-        <div class="surface-card p-4 border-round shadow-1">
-          <h3 class="mt-0">Order Summary</h3>
-          <div class="flex justify-content-between mb-2">
-            <span class="text-600">Items Price</span>
-            <span>{{ totalPrice() | currency }}</span>
+          <div class="flex align-items-center gap-2">
+            <p-inputnumber
+              [ngModel]="item.quantity"
+              (ngModelChange)="updateQty(item.productId, $event)"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+              [min]="1"
+              [max]="item.product?.countInStock || 99"
+              [inputStyle]="{ width: '3rem', 'text-align': 'center' }"
+            />
+
+            <p-button
+              label="Save for Later"
+              icon="pi pi-heart"
+              severity="secondary"
+              [text]="true"
+              size="small"
+              (onClick)="saveForLater(item)"
+            />
+
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [rounded]="true"
+              [text]="true"
+              ariaLabel="Remove item"
+              (onClick)="removeItem(item.productId)"
+            />
           </div>
-          <div
-            class="flex justify-content-between mb-3 pb-3 border-bottom-1 surface-border"
-          >
-            <span class="text-600">Packing & Shipping</span>
-            <span class="text-green-600 font-semibold">Free</span>
-          </div>
-          <div class="flex justify-content-between text-xl font-bold mb-4">
-            <span>Total Price</span>
-            <span class="text-primary">{{ totalPrice() | currency }}</span>
-          </div>
-          <p-button
-            label="Proceed to Checkout"
-            icon="pi pi-check"
-            styleClass="w-full"
-            routerLink="/checkout"
-          />
         </div>
-      </div>
+      } @empty {
+        <div class="text-center py-6">
+          <i class="pi pi-shopping-cart text-5xl text-400 mb-3"></i>
+          <h3 class="mt-0 mb-2">Your cart is empty</h3>
+          <p class="text-600 mb-4">
+            Looks like you haven't added anything to your cart yet.
+          </p>
+          <div class="flex justify-content-center gap-2">
+            <p-button
+              label="Browse Products"
+              icon="pi pi-arrow-right"
+              routerLink="/products"
+            />
+            <p-button
+              label="View Wishlist"
+              icon="pi pi-heart"
+              severity="secondary"
+              [outlined]="true"
+              routerLink="/wishlist"
+            />
+          </div>
+        </div>
+      }
     </div>
-  }
+  </div>
+
+  <!-- Right Column: Order Summary -->
+  <div class="col-12 md:col-4">
+    <div class="surface-card p-4 border-round shadow-1">
+      <h3 class="mt-0 mb-3">Order Summary</h3>
+      <div class="flex justify-content-between mb-2 text-700">
+        <span>Subtotal</span>
+        <span>{{ totalPrice() | currency }}</span>
+      </div>
+      <div class="flex justify-content-between mb-3 text-700">
+        <span>Shipping</span>
+        <span class="text-green-600 font-semibold">Free</span>
+      </div>
+      <div
+        class="border-top-1 surface-border pt-3 mb-4 flex justify-content-between text-xl font-bold"
+      >
+        <span>Total</span>
+        <span class="text-primary">{{ totalPrice() | currency }}</span>
+      </div>
+      <p-button
+        label="Proceed to Checkout"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        styleClass="w-full"
+        [disabled]="cartItems().length === 0"
+        routerLink="/checkout"
+      />
+    </div>
+  </div>
 </div>
