@@ -34,6 +34,21 @@
     <div class="flex align-items-center gap-4">
       <ngshop-cart-icon />
 
+      <a
+        routerLink="/wishlist"
+        routerLinkActive="text-primary"
+        class="no-underline text-700 hover:text-primary inline-flex align-items-center"
+        aria-label="Wishlist"
+      >
+        <p-overlay-badge
+          [value]="wishlistCount().toString()"
+          [badgeDisabled]="wishlistCount() === 0"
+          severity="danger"
+        >
+          <i class="pi pi-heart text-xl"></i>
+        </p-overlay-badge>
+      </a>
+
       @if (isLoggedIn()) {
         <a
           routerLink="/my-orders"
