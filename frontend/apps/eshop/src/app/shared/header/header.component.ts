@@ -9,7 +9,7 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { CartIcon } from '@frontend/orders';
 
 import { AuthAction, authFeature } from '@frontend/users';
-import { wishlistFeature } from '@frontend/products';
+import { wishlistFeature, ProductSearchComponent } from '@frontend/products';
 
 @Component({
   selector: 'eshop-header',
@@ -19,7 +19,8 @@ import { wishlistFeature } from '@frontend/products';
     ButtonModule,
     CartIcon,
     OverlayBadgeModule,
-  ],
+    ProductSearchComponent
+],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
 })

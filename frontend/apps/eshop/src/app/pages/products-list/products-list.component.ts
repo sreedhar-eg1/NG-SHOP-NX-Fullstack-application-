@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   input,
   OnInit,
@@ -50,6 +51,8 @@ export class ProductsListComponent implements OnInit {
   private messageService = inject(MessageService);
 
   categoryId = input<string>();
+  search = input<string>();
+
   categories = this.store.selectSignal(categoriesFeature.selectAll);
   products = this.store.selectSignal(productsFeature.selectAll);
   loading = this.store.selectSignal(productsFeature.selectLoading);
@@ -114,6 +117,16 @@ export class ProductsListComponent implements OnInit {
     const start = this.first();
     return this.sortedProducts().slice(start, start + this.rows());
   });
+
+  constructor() {
+    effect(() => {
+      const queryParams = this.search();
+      if (queryParams !== undefined) {
+        this.searchQuery.set(queryParams);
+        this.first.set(0);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.store.dispatch(CategoriesActions.loadCategories());

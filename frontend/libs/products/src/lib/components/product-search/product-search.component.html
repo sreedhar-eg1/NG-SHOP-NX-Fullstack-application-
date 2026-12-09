@@ -1,0 +1,43 @@
+<p-autocomplete
+  [(ngModel)]="selectedProduct"
+  [suggestions]="suggestions()"
+  (completeMethod)="onSearch($event)"
+  (onSelect)="onSelectProduct($event)"
+  (keydown.enter)="onEnterSubmit()"
+  optionLabel="name"
+  placeholder="Search products, brands..."
+  [delay]="150"
+  [minQueryLength]="1"
+  [showClear]="true"
+  styleClass="w-full"
+  inputStyleClass="w-full"
+  appendTo="body"
+>
+  <ng-template let-item #item>
+    <div class="flex align-items-center gap-2 py-1">
+      <img
+        [src]="item.image"
+        [alt]="item.name"
+        class="w-2rem h-2rem border-round flex-shrink-0"
+        style="object-fit: cover"
+      />
+      <div class="flex-1 min-w-0">
+        <div
+          class="font-medium text-900 white-space-nowrap overflow-hidden text-overflow-ellipsis"
+        >
+          {{ item.name }}
+        </div>
+        @if (item.brand) {
+          <div class="text-xs text-500">{{ item.brand }}</div>
+        }
+      </div>
+      <span class="font-semibold text-primary text-sm">
+        {{ item.price | currency }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #empty>
+    <div class="p-2 text-sm text-600">No matching products found</div>
+  </ng-template>
+</p-autocomplete>

@@ -1,54 +1,241 @@
-<div class="mb-4">
-  <h2 class="m-0">Dashboard</h2>
-  <p class="text-600 mt-1">Latest store metrics</p>
-</div>
+<div class="p-3">
+  <div
+    class="flex flex-wrap justify-content-between align-items-center mb-4 gap-2"
+  >
+    <div>
+      <h2 class="m-0 text-2xl">Store Analytics & Overview</h2>
+      <span class="text-600 text-sm"
+        >Real-time revenue, order fulfillment, and inventory health</span
+      >
+    </div>
+    <p-button
+      label="Refresh Data"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      (onClick)="loadDashboardData()"
+    />
+  </div>
 
-<div class="grid">
-  <div class="col-12 md:col-3">
-    <div
-      class="p-4 border-round shadow-2 text-white bg-red-500 flex justify-content-between align-items-center"
-    >
-      <div>
-        <i class="pi pi-shopping-cart text-3xl mb-2 block"></i>
-        <span class="font-medium">Orders</span>
+  <!-- KPI Summary Cards -->
+  <div class="grid mb-3">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div
+        class="surface-card p-3 border-round shadow-1 border-left-3 border-green-500"
+      >
+        <div class="flex justify-content-between align-items-start">
+          <div>
+            <span class="text-600 text-sm font-medium block mb-1"
+              >Total Revenue</span
+            >
+            <span class="text-900 font-bold text-2xl">{{
+              totalRevenue() | currency
+            }}</span>
+          </div>
+          <span class="bg-green-100 text-green-700 p-2 border-round">
+            <i class="pi pi-dollar text-xl"></i>
+          </span>
+        </div>
       </div>
-      <span class="text-4xl font-bold">{{ orderCount() }}</span>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div
+        class="surface-card p-3 border-round shadow-1 border-left-3 border-blue-500"
+      >
+        <div class="flex justify-content-between align-items-start">
+          <div>
+            <span class="text-600 text-sm font-medium block mb-1"
+              >Total Orders</span
+            >
+            <span class="text-900 font-bold text-2xl">{{
+              orders().length
+            }}</span>
+          </div>
+          <span class="bg-blue-100 text-blue-700 p-2 border-round">
+            <i class="pi pi-shopping-bag text-xl"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div
+        class="surface-card p-3 border-round shadow-1 border-left-3 border-purple-500"
+      >
+        <div class="flex justify-content-between align-items-start">
+          <div>
+            <span class="text-600 text-sm font-medium block mb-1"
+              >Customers</span
+            >
+            <span class="text-900 font-bold text-2xl">{{
+              users().length
+            }}</span>
+          </div>
+          <span class="bg-purple-100 text-purple-700 p-2 border-round">
+            <i class="pi pi-users text-xl"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div
+        class="surface-card p-3 border-round shadow-1 border-left-3 border-orange-500"
+      >
+        <div class="flex justify-content-between align-items-start">
+          <div>
+            <span class="text-600 text-sm font-medium block mb-1"
+              >Low Stock Items</span
+            >
+            <span class="text-900 font-bold text-2xl">{{
+              lowStockProducts().length
+            }}</span>
+          </div>
+          <span class="bg-orange-100 text-orange-700 p-2 border-round">
+            <i class="pi pi-exclamation-triangle text-xl"></i>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="col-12 md:col-3">
-    <div
-      class="p-4 border-round shadow-2 text-white bg-blue-500 flex justify-content-between align-items-center"
-    >
-      <div>
-        <i class="pi pi-briefcase text-3xl mb-2 block"></i>
-        <span class="font-medium">Products</span>
+  <!-- Charts Row -->
+  <div class="grid mb-3">
+    <div class="col-12 lg:col-8">
+      <div class="surface-card p-4 border-round shadow-1 h-full">
+        <h3 class="mt-0 mb-3 text-lg">Monthly Revenue (Last 6 Months)</h3>
+        <p-chart
+          type="bar"
+          [data]="revenueChartData()"
+          [options]="barChartOptions"
+          height="18rem"
+        />
       </div>
-      <span class="text-4xl font-bold">{{ productsCount() }}</span>
+    </div>
+
+    <div class="col-12 lg:col-4">
+      <div class="surface-card p-4 border-round shadow-1 h-full">
+        <h3 class="mt-0 mb-3 text-lg">Orders by Status</h3>
+        @if (orders().length > 0) {
+          <p-chart
+            type="doughnut"
+            [data]="statusChartData()"
+            [options]="doughnutChartOptions"
+            height="18rem"
+          />
+        } @else {
+          <div
+            class="flex align-items-center justify-content-center h-15rem text-500"
+          >
+            No orders recorded yet
+          </div>
+        }
+      </div>
     </div>
   </div>
 
-  <div class="col-12 md:col-3">
-    <div
-      class="p-4 border-round shadow-2 text-white bg-orange-500 flex justify-content-between align-items-center"
-    >
-      <div>
-        <i class="pi pi-users text-3xl mb-2 block"></i>
-        <span class="font-medium">Users</span>
-      </div>
-      <span class="text-4xl font-bold">{{ usersCount() }}</span>
-    </div>
-  </div>
+  <!-- Bottom Tables: Recent Orders & Low Stock Alerts -->
+  <div class="grid">
+    <div class="col-12 lg:col-7">
+      <div class="surface-card p-4 border-round shadow-1 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <h3 class="m-0 text-lg">Recent Orders</h3>
+          <p-button
+            label="View All"
+            [text]="true"
+            size="small"
+            routerLink="/orders"
+          />
+        </div>
 
-  <div class="col-12 md:col-3">
-    <div
-      class="p-4 border-round shadow-2 text-white bg-green-600 flex justify-content-between align-items-center"
-    >
-      <div>
-        <i class="pi pi-dollar text-3xl mb-2 block"></i>
-        <span class="font-medium">Total Sales</span>
+        <p-table [value]="recentOrders()" styleClass="p-datatable-sm">
+          <ng-template #header>
+            <tr>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-order>
+            <tr>
+              <td>{{ order.user?.name || 'Guest' }}</td>
+              <td>{{ order.dateOrdered | date: 'mediumDate' }}</td>
+              <td class="font-semibold">{{ order.totalPrice | currency }}</td>
+              <td>
+                <p-tag
+                  [value]="getStatusLabel(order.status)"
+                  [severity]="getStatusSeverity(order.status)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="4" class="text-center text-500 py-3">
+                No recent orders.
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
       </div>
-      <span class="text-3xl font-bold">{{ totalSales() | currency }}</span>
+    </div>
+
+    <div class="col-12 lg:col-5">
+      <div class="surface-card p-4 border-round shadow-1 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <h3 class="m-0 text-lg">Low Stock Alerts (&le; 5 left)</h3>
+          <p-button
+            label="Manage Catalog"
+            [text]="true"
+            size="small"
+            routerLink="/products"
+          />
+        </div>
+
+        <p-table [value]="lowStockProducts()" styleClass="p-datatable-sm">
+          <ng-template #header>
+            <tr>
+              <th>Product</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-product>
+            <tr>
+              <td class="font-medium">{{ product.name }}</td>
+              <td>
+                <p-tag
+                  [value]="
+                    product.countInStock === 0
+                      ? 'Out of Stock'
+                      : product.countInStock + ' left'
+                  "
+                  [severity]="product.countInStock === 0 ? 'danger' : 'warn'"
+                />
+              </td>
+              <td>
+                <p-button
+                  label="Restock"
+                  icon="pi pi-pencil"
+                  [text]="true"
+                  size="small"
+                  [routerLink]="['/products/form', product.id]"
+                />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="3" class="text-center text-green-600 py-3">
+                All products are well-stocked!
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
     </div>
   </div>
 </div>

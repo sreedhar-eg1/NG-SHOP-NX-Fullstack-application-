@@ -16,3 +16,5 @@ export * from './lib/components/featured-products/featured-products';
 export * from './lib/components/categories-banner/categories-banner';
 
 export * from './lib/components/product-gallery/product-gallery.component';
+
+export * from './lib/components/product-search/product-search.component';

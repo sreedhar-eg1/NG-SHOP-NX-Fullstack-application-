@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   Component,
   computed,
+  effect,
   inject,
   input,
   OnInit,
@@ -21,7 +22,15 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 
-import { ProductsActions, productsFeature, WishlistActions, wishlistFeature, ProductGalleryComponent } from '@frontend/products';
+import {
+  ProductsActions,
+  productsFeature,
+  WishlistActions,
+  wishlistFeature,
+  ProductGalleryComponent,
+  ProductItem,
+  Product,
+} from '@frontend/products';
 import { CartActions } from '@frontend/orders';
 import { RatingModule } from 'primeng/rating';
 import { TextareaModule } from 'primeng/textarea';
@@ -41,8 +50,9 @@ import { authFeature } from '@frontend/users';
     RatingModule,
     TextareaModule,
     MessageModule,
-    ProductGalleryComponent
-],
+    ProductGalleryComponent,
+    ProductItem,
+  ],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
@@ -54,6 +64,7 @@ export class ProductDetailComponent implements OnInit {
   id = input.required<string>();
 
   product = this.store.selectSignal(productsFeature.selectSelectedProduct);
+  allProducts = this.store.selectSignal(productsFeature.selectAll);
   isLoggedIn = this.store.selectSignal(authFeature.selectIsAuthenticated);
   userId = this.store.selectSignal(authFeature.selectUserId);
   loading = this.store.selectSignal(productsFeature.selectLoading);
@@ -74,14 +85,76 @@ export class ProductDetailComponent implements OnInit {
     return Boolean(productId && this.wishlistIds().includes(productId));
   });
 
+  relatedProducts = computed(() => {
+    const product = this.product();
+    if (!product?.id) return [];
+
+    const currentCatId =
+      typeof product.category === 'string'
+        ? product.category
+        : product.category?.id;
+    if (!currentCatId) return [];
+
+    return this.allProducts().filter((product) => {
+      if (!product.id || product.id === currentCatId) return false;
+      const catId =
+        typeof product.category === 'string'
+          ? product.category
+          : product.category?.id;
+      return catId === currentCatId;
+    });
+  });
+
   reviewForm = this.fb.nonNullable.group({
     rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
     comment: ['', [Validators.required, Validators.minLength(5)]],
   });
 
+  constructor() {
+    effect(() => {
+      const productId = this.id();
+      if (productId) {
+        this.store.dispatch(ProductsActions.loadProductByID({ productId }));
+      }
+    });
+  }
+
   ngOnInit(): void {
-    const productId = this.id();
-    this.store.dispatch(ProductsActions.loadProductByID({ productId }));
+    if (this.allProducts().length <= 1) {
+      this.store.dispatch(ProductsActions.loadProducts({}));
+    }
+  }
+
+  isProductWishlisted(productId?: string): boolean {
+    return Boolean(productId && this.wishlistIds().includes(productId));
+  }
+
+  onAddRelatedToCart(product: Product): void {
+    if (!product?.id) return;
+
+    this.store.dispatch(
+      CartActions.addItem({
+        item: { productId: product.id, quantity: 1, product },
+      }),
+    );
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Added to Cart',
+      detail: `${product.name} added to your cart`,
+    });
+  }
+
+  onToggleRelatedWishlist(product: Product): void {
+    if (!product.id) return;
+    const alreadySaved = this.isProductWishlisted(product.id);
+    this.store.dispatch(
+      WishlistActions.toggleWishlistItem({ productId: product.id }),
+    );
+    this.messageService.add({
+      severity: alreadySaved ? 'info' : 'success',
+      summary: alreadySaved ? 'Removed from Wishlist' : 'Saved to Wishlist',
+      detail: product.name,
+    });
   }
 
   toggleWishlist() {
