@@ -28,6 +28,7 @@
     "@ngrx/store": "^22.0.1",
     "@ngrx/store-devtools": "^22.0.1",
     "@primeng/themes": "^21.0.4",
+    "chart.js": "^4.6.3",
     "primeflex": "^4.0.0",
     "primeicons": "^8.0.2",
     "primeng": "^22.1.5",
