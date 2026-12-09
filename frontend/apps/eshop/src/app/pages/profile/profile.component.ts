@@ -6,13 +6,20 @@ import { Store } from '@ngrx/store';
 import { ButtonModule } from 'primeng/button';
 import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
+import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
 
 import { authFeature, UsersActions, usersFeature } from '@frontend/users';
 
 @Component({
   selector: 'eshop-profile',
-  imports: [ReactiveFormsModule, ButtonModule, SkeletonModule, PasswordModule],
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    SkeletonModule,
+    PasswordModule,
+    InputTextModule,
+  ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css',
 })
