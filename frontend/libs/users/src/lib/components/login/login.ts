@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { InputText } from 'primeng/inputtext';
 import { Password } from 'primeng/password';
@@ -12,7 +13,7 @@ import { AuthAction } from '../../state/auth.actions';
 
 @Component({
   selector: 'ngshop-login',
-  imports: [ReactiveFormsModule, InputText, Password, Message, Button],
+  imports: [ReactiveFormsModule, RouterLink, InputText, Password, Message, Button],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

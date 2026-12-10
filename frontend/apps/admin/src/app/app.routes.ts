@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
 
-import { adminGuard, LoginComponent } from '@frontend/users';
+import { adminGuard, LoginComponent, RegisterComponent } from '@frontend/users';
 
 import { ShellComponent } from './shared/shell/shell.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -19,6 +19,7 @@ export const appRoutes: Route[] = [
     component: LoginComponent,
     data: { redirectUrl: '/dashboard' }, // Binds automatically via withComponentInputBinding()
   },
+  { path: 'register', component: RegisterComponent },
   {
     path: '',
     component: ShellComponent,
